@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Manna — daily bread for the scroll</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink: #0a0a0a;
+    --paper: #f4f2ec;
+    --paper-dim: color-mix(in srgb, var(--paper) 62%, transparent);
+    --paper-faint: color-mix(in srgb, var(--paper) 30%, transparent);
+    --hairline: color-mix(in srgb, var(--paper) 16%, transparent);
+    --font-scale: 1;
+    --header-clearance: 320px;
+  }
+  html[data-theme="light"]{
+    --ink: #f4f2ec;
+    --paper: #17130f;
+  }
+
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html{ transition: background-color .35s ease; }
+  html,body{
+    margin:0; padding:0; height:100%;
+    background:var(--ink); color:var(--paper);
+    font-family:'Inter',sans-serif;
+    overscroll-behavior-y: contain;
+  }
+  body, .panel, .action-btn, .pill, .toast, .seal, .hairline-el{
+    transition: background-color .35s ease, color .35s ease, border-color .35s ease;
+  }
+
+  /* ---------- top bar ---------- */
+  header.topbar{
+    position:fixed; top:0; left:0; right:0; z-index:20;
+    padding: max(14px, env(safe-area-inset-top)) 16px 12px;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--ink) 95%, transparent) 40%, transparent);
+    backdrop-filter: blur(6px);
+  }
+  .brand-row{
+    display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;
+    flex-wrap:wrap; row-gap:10px;
+  }
+  .brand{ display:flex; align-items:baseline; gap:9px; flex:none; margin-right:auto; }
+  .brand h1{
+    font-family:'Fraunces', serif; font-weight:500; font-size:20px; margin:0;
+    letter-spacing:0.01em;
+  }
+  .brand span{
+    font-size:11px; color:var(--paper-dim); letter-spacing:0.04em;
+  }
+
+  .name-toggle{
+    flex:none; background:none; border:1px solid var(--hairline); color:var(--paper-dim);
+    font-family:'Inter',sans-serif; font-size:11px; letter-spacing:0.04em;
+    padding:6px 11px; border-radius:100px; cursor:pointer;
+    display:flex; align-items:center; gap:6px; transition:border-color .2s, color .2s;
+  }
+  .name-toggle:hover{ color:var(--paper); border-color:var(--paper-faint); }
+
+  .theme-toggle{
+    flex:none; width:29px; height:29px; border-radius:50%;
+    background:none; border:1px solid var(--hairline); color:var(--paper-dim);
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition:border-color .2s, color .2s;
+  }
+  .theme-toggle:hover{ color:var(--paper); border-color:var(--paper-faint); }
+  .theme-toggle svg{ width:14px; height:14px; }
+  .theme-toggle .icon-moon{ display:block; }
+  .theme-toggle .icon-sun{ display:none; }
+  html[data-theme="light"] .theme-toggle .icon-moon{ display:none; }
+  html[data-theme="light"] .theme-toggle .icon-sun{ display:block; }
+  .name-form{ display:none; align-items:center; gap:8px; }
+  .name-form.open{ display:flex; }
+  .name-form input{
+    background:transparent; border:none; border-bottom:1px solid var(--hairline);
+    color:var(--paper); font-family:'Fraunces',serif; font-style:italic; font-size:14px;
+    padding:4px 2px; width:120px; outline:none;
+  }
+  .name-form input:focus{ border-color:var(--paper-faint); }
+  .name-form button{
+    background:none; border:none; color:var(--paper-dim); font-size:11px;
+    letter-spacing:0.04em; cursor:pointer; padding:4px 6px;
+  }
+  .name-form button:hover{ color:var(--paper); }
+
+  .pills{
+    display:flex; gap:8px; overflow-x:auto; scrollbar-width:none;
+    padding-bottom:2px;
+  }
+  .testament-row{ margin-bottom:9px; }
+  .pills::-webkit-scrollbar{ display:none; }
+
+  .select-wrap{ position:relative; margin-bottom:9px; }
+  .select-wrap::after{
+    content:''; position:absolute; right:16px; top:50%; transform:translateY(-65%);
+    width:0; height:0; border-left:5px solid transparent; border-right:5px solid transparent;
+    border-top:6px solid var(--paper-dim); pointer-events:none;
+  }
+  .category-select{
+    width:100%; appearance:none; -webkit-appearance:none; -moz-appearance:none;
+    background:color-mix(in srgb, var(--paper) 5%, transparent); color:var(--paper);
+    border:1px solid var(--hairline); border-radius:10px; padding:11px 38px 11px 14px;
+    font-family:'Inter',sans-serif; font-size:13px; font-weight:500; cursor:pointer;
+  }
+  .category-select:focus{ outline:none; border-color:var(--paper-faint); }
+  .category-select option{ background:var(--ink); color:var(--paper); }
+
+  .meditate-banner{
+    display:flex; align-items:center; justify-content:space-between; width:100%;
+    background:color-mix(in srgb, var(--paper) 5%, transparent); border:1px solid var(--hairline);
+    border-radius:10px; padding:12px 16px; margin-bottom:9px; cursor:pointer;
+    color:var(--paper); font-family:'Fraunces',serif; font-style:italic; font-size:14px;
+    transition:border-color .2s, background .2s;
+  }
+  .meditate-banner:hover{ border-color:var(--paper-faint); background:color-mix(in srgb, var(--paper) 8%, transparent); }
+  .meditate-banner-arrow{ font-family:'Inter',sans-serif; font-style:normal; opacity:0.55; }
+
+  /* ---------- meditate page ---------- */
+  .meditate-overlay{
+    position:fixed; inset:0; z-index:60; display:none; background:var(--ink); overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  .meditate-overlay.open{ display:block; }
+  .meditate-close{
+    position:fixed; top:max(16px, env(safe-area-inset-top)); left:16px; z-index:61;
+    background:color-mix(in srgb, var(--ink) 85%, transparent); border:1px solid var(--hairline);
+    border-radius:100px; padding:9px 17px; color:var(--paper-dim); font-family:'Inter',sans-serif;
+    font-size:12.5px; font-weight:600; cursor:pointer; backdrop-filter:blur(4px);
+  }
+  .meditate-close:hover{ color:var(--paper); }
+  .meditate-page{ max-width:640px; margin:0 auto; padding:88px 26px 110px; }
+  .meditate-eyebrow{
+    display:block; font-size:11px; letter-spacing:0.18em; text-transform:uppercase;
+    color:var(--paper-faint); font-weight:600; margin-bottom:14px;
+  }
+  .meditate-page h1{
+    font-family:'Fraunces',serif; font-weight:500; font-size:clamp(28px, 7vw, 38px);
+    margin:0 0 18px; line-height:1.15; color:var(--paper);
+  }
+  .meditate-lede{
+    font-family:'Fraunces',serif; font-style:italic; font-size:18px; line-height:1.55;
+    color:var(--paper-dim); margin:0 0 36px; padding-bottom:28px; border-bottom:1px solid var(--hairline);
+  }
+  .meditate-page h2{
+    font-family:'Fraunces',serif; font-weight:500; font-size:21px; margin:40px 0 14px; color:var(--paper);
+  }
+  .meditate-page p{
+    font-family:'Inter',sans-serif; font-size:15px; line-height:1.75; color:var(--paper-dim); margin:0 0 16px;
+  }
+  .meditate-quote{
+    display:block; font-family:'Fraunces',serif; font-style:italic; font-size:16.5px; line-height:1.6;
+    color:var(--paper); border-left:2px solid var(--hairline); padding-left:18px; margin:20px 0;
+  }
+  .meditate-quote cite{
+    display:block; font-style:normal; font-family:'Inter',sans-serif; font-size:12.5px;
+    color:var(--paper-faint); margin-top:8px;
+  }
+  .meditate-steps{ margin:0; padding:0; list-style:none; counter-reset:step; }
+  .meditate-steps li{ counter-increment:step; position:relative; padding-left:44px; margin-bottom:24px; }
+  .meditate-steps li::before{
+    content:counter(step); position:absolute; left:0; top:0; width:30px; height:30px;
+    border-radius:50%; border:1px solid var(--hairline); display:flex; align-items:center;
+    justify-content:center; font-family:'Fraunces',serif; font-style:italic; font-size:14px; color:var(--paper-dim);
+  }
+  .meditate-steps h3{ font-family:'Inter',sans-serif; font-size:15px; font-weight:600; margin:2px 0 6px; color:var(--paper); }
+  .meditate-steps p{ margin:0; font-size:14.5px; }
+  .meditate-tips{ margin:0 0 16px; padding-left:20px; color:var(--paper-dim); font-size:15px; line-height:1.85; }
+  .meditate-verse-list{ list-style:none; padding:0; margin:20px 0 0; display:flex; flex-direction:column; gap:14px; }
+  .meditate-verse-list li{ border:1px solid var(--hairline); border-radius:10px; padding:14px 16px; }
+  .meditate-verse-list .vref{
+    display:block; font-family:'Inter',sans-serif; font-size:12px; font-weight:600;
+    color:var(--paper-faint); margin-bottom:6px; letter-spacing:0.03em;
+  }
+  .meditate-verse-list .vtxt{ font-family:'Fraunces',serif; font-style:italic; font-size:14.5px; line-height:1.55; color:var(--paper-dim); }
+
+  /* ---------- occasions page ---------- */
+  .occasion-tabs{ margin:0 0 30px; }
+  .occasion-intro{ font-family:'Inter',sans-serif; font-size:14.5px; line-height:1.7; color:var(--paper-dim); margin:0 0 28px; }
+  .occasion-subhead{ font-family:'Fraunces',serif; font-weight:500; font-style:italic; font-size:18px; color:var(--paper); margin:34px 0 16px; }
+  .occasion-subhead:first-of-type{ margin-top:0; }
+  .occasion-cards{ display:flex; flex-direction:column; gap:16px; }
+  .occasion-card{ border:1px solid var(--hairline); border-radius:12px; padding:18px 18px 16px; }
+  .occasion-card .vref{
+    display:block; font-family:'Inter',sans-serif; font-size:11.5px; font-weight:600;
+    letter-spacing:0.03em; color:var(--paper-faint); margin-bottom:8px;
+  }
+  .occasion-card .vtxt{
+    font-family:'Fraunces',serif; font-style:italic; font-size:15.5px; line-height:1.5;
+    color:var(--paper); margin:0 0 14px;
+  }
+  .occasion-card .confession{ margin-top:0; }
+  .pill{
+    flex:none; display:flex; align-items:center; gap:6px;
+    padding:7px 13px; border-radius:100px;
+    background:color-mix(in srgb, var(--paper) 5%, transparent); border:1px solid var(--hairline);
+    color:var(--paper-dim); font-size:12.5px; font-family:'Inter',sans-serif; font-weight:500;
+    cursor:pointer; white-space:nowrap; transition:background .2s,color .2s,border-color .2s;
+  }
+  .pill.active{
+    background:var(--paper); border-color:var(--paper); color:var(--ink);
+  }
+
+  /* ---------- feed ---------- */
+  .feed{
+    height:100dvh; overflow-y:scroll;
+    scroll-snap-type:y mandatory;
+    scroll-behavior:smooth;
+  }
+  .panel{
+    position:relative; height:100dvh; width:100%;
+    scroll-snap-align:start; scroll-snap-stop:always;
+    display:flex; align-items:center; justify-content:center;
+    padding: var(--header-clearance, 320px) 26px 130px;
+    overflow:hidden;
+    background:
+      radial-gradient(ellipse 120% 55% at 50% 12%, color-mix(in srgb, var(--paper) 9%, transparent) 0%, transparent 62%),
+      var(--ink);
+  }
+  .panel::before{ /* engraved hatch texture, unique angle per category */
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background-image: repeating-linear-gradient(var(--hatch-angle, 0deg), color-mix(in srgb, var(--paper) 4.5%, transparent) 0 1px, transparent 1px 13px);
+    mask-image: radial-gradient(ellipse 90% 70% at 50% 30%, black 0%, transparent 72%);
+  }
+  .panel::after{
+    content:''; position:absolute; inset:0; pointer-events:none;
+    box-shadow: inset 0 -130px 150px -60px color-mix(in srgb, var(--ink) 95%, transparent), inset 0 90px 90px -70px color-mix(in srgb, var(--ink) 70%, transparent);
+  }
+
+  .content{ position:relative; z-index:2; max-width:560px; text-align:center; }
+
+  /* On phones the panel itself is narrower than max-width:560px, so .content
+     stretches close to the panel edges and text can run under the action
+     icon column on the right. Pull it in on narrow screens only. */
+  @media (max-width: 700px){
+    .content{ padding-right:66px; }
+  }
+
+  .seal{
+    width:52px; height:52px; margin:0 auto 20px; border-radius:50%;
+    border:1px solid var(--hairline);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces',serif; font-style:italic; font-weight:500; font-size:15px;
+    color:var(--paper-dim); position:relative;
+  }
+  .seal::before{
+    content:''; position:absolute; inset:-6px; border-radius:50%;
+    border:1px solid var(--hairline); opacity:0.5;
+  }
+
+  .eyebrow{
+    display:block; font-size:11.5px; letter-spacing:0.18em; text-transform:uppercase;
+    color:var(--paper-dim); font-weight:600; margin-bottom:22px;
+  }
+
+  blockquote.verse{
+    margin:0 0 18px; font-family:'Fraunces', serif; font-style:italic; font-weight:400;
+    font-size:calc(clamp(20px, 5vw, 29px) * var(--font-scale, 1)); line-height:1.42; color:var(--paper);
+    text-wrap:balance;
+  }
+  .dropcap{
+    font-style:normal; font-weight:600; font-size:1.7em; line-height:0.7;
+    color:var(--paper);
+    padding-right:2px; vertical-align:-0.06em;
+  }
+  cite.ref{
+    display:block; font-style:normal; font-family:'Inter',sans-serif;
+    font-size:13px; font-weight:500; letter-spacing:0.03em;
+    color:var(--paper-dim); margin-bottom:12px;
+  }
+  .chapter-link{
+    display:inline-block; font-family:'Inter',sans-serif; font-size:11.5px; font-weight:600;
+    letter-spacing:0.03em; color:var(--paper-dim); text-decoration:none;
+    border-bottom:1px solid var(--hairline); padding-bottom:2px; margin-bottom:26px;
+    transition:color .2s, border-color .2s;
+  }
+  .chapter-link:hover{ color:var(--paper); border-color:var(--paper-faint); }
+
+  .confession{
+    border-top:1px solid var(--hairline); padding-top:18px; margin-top:6px;
+  }
+  .confession-label{
+    display:block; font-size:10px; letter-spacing:0.2em; text-transform:uppercase;
+    color:var(--paper-faint); margin-bottom:9px; font-weight:600;
+  }
+  .confession-text{
+    margin:0; font-family:'Fraunces',serif; font-style:italic; font-weight:400;
+    font-size:calc(15px * var(--font-scale, 1)); line-height:1.55; color:var(--paper-dim);
+  }
+  .confession-name{ color:var(--paper); font-style:normal; font-weight:500; }
+
+  /* ---------- side actions ---------- */
+  .actions{
+    position:absolute; right:14px; bottom:150px; z-index:5;
+    display:flex; flex-direction:column; gap:18px; align-items:center;
+  }
+  .action-btn{
+    width:44px; height:44px; border-radius:50%; border:1px solid var(--hairline); cursor:pointer;
+    background:color-mix(in srgb, var(--ink) 50%, transparent); backdrop-filter:blur(4px);
+    color:var(--paper-faint); font-size:19px;
+    display:flex; align-items:center; justify-content:center;
+    transition: transform .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .action-btn:active{ transform:scale(0.88); }
+  .action-btn.saved{ color:var(--ink); background:var(--paper); border-color:var(--paper); }
+  .action-btn.speaking{ color:var(--ink); background:var(--paper); border-color:var(--paper); }
+  @keyframes pulse-ring{ 0%,100%{ opacity:0.5; } 50%{ opacity:1; } }
+  .action-btn.speaking svg{ animation:pulse-ring 1.1s ease-in-out infinite; }
+
+  /* ---------- hint / toast ---------- */
+  .hint{
+    position:fixed; left:50%; bottom:36px; transform:translateX(-50%);
+    z-index:15; display:flex; flex-direction:column; align-items:center; gap:6px;
+    color:var(--paper-dim); font-size:11.5px; letter-spacing:0.06em; text-transform:uppercase;
+    transition:opacity .5s ease; pointer-events:none;
+  }
+  .hint svg{ animation:bob 1.6s ease-in-out infinite; }
+  @keyframes bob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(6px);} }
+  .hint.hidden{ opacity:0; }
+
+  .toast{
+    position:fixed; left:50%; bottom:40px; transform:translateX(-50%) translateY(20px);
+    background:var(--paper); color:var(--ink); padding:10px 18px; border-radius:100px;
+    font-size:13px; font-weight:500; z-index:30; opacity:0; transition:opacity .25s, transform .25s;
+    pointer-events:none;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  .search-toggle{
+    flex:none; width:29px; height:29px; border-radius:50%;
+    background:none; border:1px solid var(--hairline); color:var(--paper-dim);
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition:border-color .2s, color .2s;
+  }
+  .search-toggle:hover{ color:var(--paper); border-color:var(--paper-faint); }
+  .search-toggle svg{ width:14px; height:14px; }
+  .search-form{ display:none; align-items:center; gap:8px; flex:1; min-width:0; }
+  .search-form.open{ display:flex; }
+  .search-form input{
+    background:transparent; border:none; border-bottom:1px solid var(--hairline);
+    color:var(--paper); font-family:'Fraunces',serif; font-style:italic; font-size:14px;
+    padding:4px 2px; width:100%; min-width:0; outline:none;
+  }
+  .search-form input:focus{ border-color:var(--paper-faint); }
+  .search-form button{
+    background:none; border:none; color:var(--paper-dim); font-size:11px;
+    letter-spacing:0.04em; cursor:pointer; padding:4px 6px; flex:none;
+  }
+  .search-form button:hover{ color:var(--paper); }
+
+  .empty{
+    position:relative; z-index:2; text-align:center; max-width:320px; padding:0 20px;
+  }
+  .empty h2{ font-family:'Fraunces',serif; font-weight:500; font-size:22px; margin:0 0 10px; }
+  .empty p{ color:var(--paper-dim); font-size:14px; line-height:1.6; }
+
+  @media (prefers-reduced-motion: reduce){ .hint svg{ animation:none; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand-row">
+    <div class="brand">
+      <h1>Manna</h1>
+      <span>daily bread for the scroll</span>
+    </div>
+    <button class="search-toggle" id="searchToggle" aria-label="Search verses">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    </button>
+    <div class="search-form" id="searchForm">
+      <input type="text" id="searchInput" placeholder="Search verses, refs, topics…">
+      <button id="searchDone">✕</button>
+    </div>
+    <button class="search-toggle" id="fontToggle" aria-label="Change text size" style="font-family:'Fraunces',serif; font-weight:600; font-size:13px;">Aa</button>
+    <button class="name-toggle" id="versionToggle" aria-label="Choose translation for chapter links" title="Verse cards stay KJV — this only changes the 'Read full chapter' link">KJV</button>
+    <button class="name-toggle" id="nameToggle">✎ Your name</button>
+    <div class="name-form" id="nameForm">
+      <input type="text" id="nameInput" placeholder="Your name" maxlength="24">
+      <button id="nameDone">done</button>
+    </div>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle light and dark mode">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    </button>
+    <button class="search-toggle" id="bgToggle" aria-label="Choose a background photo for exported images" title="Set a photo as the background for exported verse images">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+    </button>
+    <button class="search-toggle" id="bgClear" aria-label="Remove custom background" style="display:none;">✕</button>
+    <input type="file" id="bgFileInput" accept="image/*" style="display:none;">
+  </div>
+  <div class="select-wrap">
+    <select id="pagesSelect" class="category-select" aria-label="More pages">
+      <option value="" selected disabled>More — Meditate, Occasions…</option>
+      <option value="meditate">How to Meditate Well</option>
+      <option value="occasions">Confessions for Occasions</option>
+    </select>
+  </div>
+  <div class="pills testament-row" id="testamentRow">
+    <button class="pill active" data-testament="all">All Testaments</button>
+    <button class="pill" data-testament="ot">Old Testament</button>
+    <button class="pill" data-testament="nt">New Testament</button>
+  </div>
+  <div class="select-wrap">
+    <select id="categorySelect" class="category-select" aria-label="Jump to a section"></select>
+  </div>
+  <div class="pills" id="pills"></div>
+</header>
+
+<main class="feed" id="feed"></main>
+
+<div class="hint" id="hint">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+  keep scrolling
+</div>
+<div class="toast" id="toast"></div>
+
+<div class="meditate-overlay" id="meditateOverlay">
+  <button class="meditate-close" id="meditateClose">← Back</button>
+  <div class="meditate-page">
+    <span class="meditate-eyebrow">A Short Guide</span>
+    <h1>How to Meditate Well</h1>
+    <p class="meditate-lede">Biblical meditation isn't about emptying your mind. It's about filling it, on purpose, with one true thing, until it settles all the way in.</p>
+
+    <h2>What it actually is</h2>
+    <p>In a lot of modern usage, meditation means clearing your mind — sitting in silence until the thoughts stop. Biblical meditation works almost the opposite way. The Hebrew word most often translated "meditate" (hagah) literally means to mutter, murmur, or growl something over — the way a lion turns its food over in its mouth. You're not trying to think about nothing. You're trying to think about one true thing, slowly and repeatedly, until it moves from something you read into something you actually believe.</p>
+
+    <h2>Why it matters</h2>
+    <p>Joshua was handed a job that would overwhelm anyone — leading a nation into land held by people stronger than they were. God's instruction to him wasn't a strategy session. It was this:</p>
+    <span class="meditate-quote">This book of the law shall not depart out of thy mouth; but thou shalt meditate therein day and night, that thou mayest observe to do according to all that is written therein: for then thou shalt make thy way prosperous, and then thou shalt have good success.<cite>Joshua 1:8</cite></span>
+    <p>Psalm 1 paints the same picture a different way: someone who meditates on God's word day and night is like a tree planted by rivers of water — rooted, fruitful, unshaken by drought. Meditation isn't a spiritual bonus feature. It's what turns a verse you've read into a truth you actually live from.</p>
+
+    <h2>A simple way to practice it</h2>
+    <ol class="meditate-steps">
+      <li>
+        <h3>Choose one verse</h3>
+        <p>Don't try to meditate on a whole chapter. Pick a single verse — maybe one you find in Manna today — short enough to hold in your mind completely.</p>
+      </li>
+      <li>
+        <h3>Read it slowly, more than once</h3>
+        <p>Say it out loud if you can. Read it two or three times before you try to analyze it. Let the words themselves sink in first.</p>
+      </li>
+      <li>
+        <h3>Sit with one word or phrase</h3>
+        <p>Notice whatever catches your attention. You don't have to explain why yet — just stay there for a minute instead of moving on.</p>
+      </li>
+      <li>
+        <h3>Ask what it reveals</h3>
+        <p>What does this verse show you about who God is? About who you are? About how today might look different because of it?</p>
+      </li>
+      <li>
+        <h3>Turn it into a prayer</h3>
+        <p>Speak the verse back to God in your own words. This is exactly what Manna's confessions are for — a verse becoming something you say, not just something you read.</p>
+      </li>
+      <li>
+        <h3>Carry it with you</h3>
+        <p>Return to the same verse a few times through the day — waiting in line, before you sleep. Repetition is the whole method, not a failure to move on.</p>
+      </li>
+    </ol>
+
+    <h2>A few tips</h2>
+    <ul class="meditate-tips">
+      <li>Same time, same place, if you can — consistency does more than intensity.</li>
+      <li>Don't rush to the next verse. One verse held well is worth more than ten skimmed.</li>
+      <li>It's normal for your mind to wander. Gently bring it back — that's the practice, not a sign you're failing at it.</li>
+      <li>Write down what you notice, even one line. You'll be surprised what you forget by tomorrow.</li>
+      <li>Meditation isn't about generating a feeling. Some days it will feel quiet and dry. Stay anyway.</li>
+    </ul>
+
+    <h2>Verses on meditation</h2>
+    <ul class="meditate-verse-list">
+      <li><span class="vref">Psalm 1:2-3</span><span class="vtxt">But his delight is in the law of the LORD; and in his law doth he meditate day and night. And he shall be like a tree planted by the rivers of water, that bringeth forth his fruit in his season; his leaf also shall not wither; and whatsoever he doeth shall prosper.</span></li>
+      <li><span class="vref">Psalm 19:14</span><span class="vtxt">Let the words of my mouth, and the meditation of my heart, be acceptable in thy sight, O LORD, my strength, and my redeemer.</span></li>
+      <li><span class="vref">Psalm 63:6</span><span class="vtxt">When I remember thee upon my bed, and meditate on thee in the night watches.</span></li>
+      <li><span class="vref">Psalm 77:12</span><span class="vtxt">I will meditate also of all thy work, and talk of thy doings.</span></li>
+      <li><span class="vref">Psalm 119:15</span><span class="vtxt">I will meditate in thy precepts, and have respect unto thy ways.</span></li>
+      <li><span class="vref">Psalm 143:5</span><span class="vtxt">I remember the days of old; I meditate on all thy works; I muse on the work of thy hands.</span></li>
+      <li><span class="vref">Philippians 4:8</span><span class="vtxt">Finally, brethren, whatsoever things are true, whatsoever things are honest, whatsoever things are just, whatsoever things are pure, whatsoever things are lovely, whatsoever things are of good report; if there be any virtue, and if there be any praise, think on these things.</span></li>
+    </ul>
+  </div>
+</div>
+
+<div class="meditate-overlay" id="occasionsOverlay">
+  <button class="meditate-close" id="occasionsClose">← Back</button>
+  <div class="meditate-page">
+    <span class="meditate-eyebrow">Speak It Before You Walk Into It</span>
+    <h1>Confessions for Occasions</h1>
+    <p class="meditate-lede">A few words, grounded in scripture, for the moments that ask something of you — a room you're about to walk into, a day about to start, a year about to turn over.</p>
+    <div class="select-wrap">
+      <select id="occasionSelect" class="category-select" aria-label="Jump to an occasion"></select>
+    </div>
+    <div class="pills occasion-tabs" id="occasionTabs"></div>
+    <div id="occasionBody"></div>
+  </div>
+</div>
+
+<script>
+const CATEGORIES = [
+  { id:'faith', label:'Faith', mono:'FA' },
+  { id:'hope', label:'Hope', mono:'HO' },
+  { id:'love', label:'Love', mono:'LV' },
+  { id:'healing', label:'Healing', mono:'HL' },
+  { id:'comfort', label:'Comfort', mono:'CM' },
+  { id:'peace', label:'Peace', mono:'PC' },
+  { id:'strength', label:'Strength', mono:'SG' },
+  { id:'courage', label:'Courage', mono:'CG' },
+  { id:'anxiety', label:'Anxiety', mono:'AX' },
+  { id:'forgiveness', label:'Forgiveness', mono:'FG' },
+  { id:'gratitude', label:'Gratitude', mono:'GT' },
+  { id:'wisdom', label:'Wisdom', mono:'WS' },
+  { id:'identity', label:'Identity in Christ', mono:'IC' },
+  { id:'salvation', label:'Salvation', mono:'SV' },
+  { id:'restoration', label:'Restoration', mono:'RT' },
+  { id:'provision', label:'Provision', mono:'PV' },
+  { id:'power', label:'Power', mono:'PW' },
+  { id:'freedom', label:'Freedom from Addiction', mono:'FR' },
+  { id:'deliverance', label:'Deliverance', mono:'DV' },
+  { id:'overcoming', label:'Overcoming Obstacles', mono:'OV' },
+  { id:'landtaking', label:'Taking Over a Land', mono:'TL' },
+];
+CATEGORIES.forEach((c, i) => c.angle = Math.round(i * (180 / CATEGORIES.length)));
+
+const catMap = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
+
+// Confessions for Occasions — deliberately a separate data set from
+// CATEGORIES/VERSES. Not part of the scrolling feed, not filterable by
+// testament or category, reached only through its own page.
+const OCCASIONS = [
+  {
+    id:'interview', label:'Job Interview',
+    intro:'Before you walk into the room, walk in already steadied. These aren\u2019t hype — they\u2019re a reminder of who\u2019s actually going in with you.',
+    verses:[
+      {ref:'Proverbs 16:3', t:'Commit thy works unto the LORD, and thy thoughts shall be established.', k:'I commit this interview to the Lord, and my thoughts are established because of Him.'},
+      {ref:'Psalm 75:6-7', t:'For promotion cometh neither from the east, nor from the west, nor from the south. But God is the judge: he putteth down one, and setteth up another.', k:'My promotion doesn\u2019t come from my resume alone — it comes from God, and He is setting me up right now.'},
+      {ref:'Colossians 3:23', t:'And whatsoever ye do, do it heartily, as to the Lord, and not unto men.', k:'I walk into this interview representing my best, working as unto the Lord, not merely to impress people.'},
+      {ref:'Proverbs 16:9', t:'A man\u2019s heart deviseth his way: but the LORD directeth his steps.', k:'I\u2019ve prepared, but I trust the Lord to direct exactly how this conversation goes.'},
+    ]
+  },
+  {
+    id:'exam', label:'Exam',
+    intro:'For the minutes before the paper is turned over — when preparation has to hand off to a steady mind.',
+    verses:[
+      {ref:'2 Timothy 1:7', t:'For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind.', k:'I have a sound mind for this exam. Fear does not get to decide how I perform.'},
+      {ref:'Isaiah 26:3', t:'Thou wilt keep him in perfect peace, whose mind is stayed on thee: because he trusteth in thee.', k:'My mind is stayed on Him, not on panic, and I sit for this exam in perfect peace.'},
+      {ref:'Philippians 4:6-7', t:'Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God. And the peace of God, which passeth all understanding, shall keep your hearts and minds through Christ Jesus.', k:'I release the pressure of this exam to God, and His peace guards my mind while I take it.'},
+      {ref:'Psalm 119:98-99', t:'Thou through thy commandments hast made me wiser than mine enemies... I have more understanding than all my teachers.', k:'God gives me clarity and recall beyond just what I managed to memorize.'},
+    ]
+  },
+  {
+    id:'school', label:'School',
+    intro:'For a new term, a new class, or just an ordinary school day that could use a steadier start.',
+    verses:[
+      {ref:'Proverbs 1:5', t:'A wise man will hear, and will increase learning; and a man of understanding shall attain unto wise counsels.', k:'I am a wise learner today. I am increasing in understanding, not just collecting information.'},
+      {ref:'James 1:5', t:'If any of you lack wisdom, let him ask of God, that giveth to all men liberally, and upbraideth not; and it shall be given him.', k:'I ask God for wisdom as I learn today, and He gives it generously, without making me feel small for needing it.'},
+      {ref:'Jeremiah 29:11', t:'For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end.', k:'God has good plans for my education and my future — this season is part of that plan, not a detour from it.'},
+      {ref:'Proverbs 9:9', t:'Give instruction to a wise man, and he will be yet wiser: teach a just man, and he will increase in learning.', k:'I receive instruction with a teachable heart today, and I grow because of it.'},
+    ]
+  },
+  {
+    id:'daily', label:'Daily Confessions',
+    intro:'Two anchor points for an ordinary day — one for stepping out, one for lying down.',
+    sub:[
+      {
+        label:'Before Going Out in the Morning',
+        verses:[
+          {ref:'Psalm 5:3', t:'My voice shalt thou hear in the morning, O LORD; in the morning will I direct my prayer unto thee, and will look up.', k:'Before I step out, I direct my prayer to You, and I look up expecting Your guidance.'},
+          {ref:'Lamentations 3:22-23', t:'It is of the LORD\u2019s mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness.', k:'Your mercies are new to me this morning. I step into today covered by fresh grace, not yesterday\u2019s leftovers.'},
+          {ref:'Psalm 143:8', t:'Cause me to hear thy lovingkindness in the morning; for in thee do I trust: cause me to know the way wherein I should walk...', k:'Show me the way I should walk today. I trust You before I take a single step out the door.'},
+        ]
+      },
+      {
+        label:'Before Going to Bed',
+        verses:[
+          {ref:'Psalm 4:8', t:'I will both lay me down in peace, and sleep: for thou, LORD, only makest me dwell in safety.', k:'I lay down and sleep in peace tonight, because You alone keep me safe.'},
+          {ref:'Proverbs 3:24', t:'When thou liest down, thou shalt not be afraid: yea, thou shalt lie down, and thy sleep shall be sweet.', k:'I lie down without fear tonight. My sleep is sweet, because I rest in You.'},
+          {ref:'Psalm 127:2', t:'...for so he giveth his beloved sleep.', k:'Sleep is a gift He gives to those He loves, and tonight I receive it without guilt.'},
+        ]
+      }
+    ]
+  },
+  {
+    id:'birthday', label:'Birthday',
+    intro:'For the day a new year of your life turns over.',
+    verses:[
+      {ref:'Psalm 139:16', t:'Thine eyes did see my substance, yet being unperfect; and in thy book all my members were written, which in continuance were fashioned, when as yet there was none of them.', k:'Every one of my days was already written by You before I lived even one of them. This year is not a surprise to You.'},
+      {ref:'Psalm 90:12', t:'So teach us to number our days, that we may apply our hearts unto wisdom.', k:'I number this new year of my life with wisdom, not just celebration.'},
+      {ref:'Ecclesiastes 3:1', t:'To every thing there is a season, and a time to every purpose under the heaven.', k:'This new season of my life has a purpose, and I step into it expectantly, not anxiously.'},
+      {ref:'Psalm 92:12,14', t:'The righteous shall flourish like the palm tree... They shall still bring forth fruit in old age; they shall be fat and flourishing.', k:'I am flourishing, and I will keep bearing fruit in every season and at every age.'},
+    ]
+  },
+  {
+    id:'traveling', label:'Traveling',
+    intro:'For the road, the runway, or wherever this trip is taking you.',
+    verses:[
+      {ref:'Psalm 121:8', t:'The LORD shall preserve thy going out and thy coming in from this time forth, and even for evermore.', k:'The Lord preserves my going out and my coming in — this trip included.'},
+      {ref:'Genesis 28:15', t:'And, behold, I am with thee, and will keep thee in all places whither thou goest, and will bring thee again into this land...', k:'Wherever I go on this trip, He is with me and will bring me safely back.'},
+      {ref:'Psalm 91:11', t:'For he shall give his angels charge over thee, to keep thee in all thy ways.', k:'I travel under His charge, kept in all my ways, on the ground and in the air.'},
+      {ref:'Exodus 23:20', t:'Behold, I send an Angel before thee, to keep thee in the way, and to bring thee into the place which I have prepared.', k:'An angel goes before me on this journey, preparing the way and bringing me safely where I\u2019m going.'},
+    ]
+  },
+  {
+    id:'newbeginnings', label:'New Beginnings',
+    intro:'For a new year, a new job, a new chapter — any fresh start that needs a steady foundation under it.',
+    verses:[
+      {ref:'Isaiah 43:19', t:'Behold, I will do a new thing; now it shall spring forth; shall ye not know it? I will even make a way in the wilderness, and rivers in the desert.', k:'God is doing a new thing in me right now. I recognize it, and I welcome it instead of resisting it.'},
+      {ref:'2 Corinthians 5:17', t:'Therefore if any man be in Christ, he is a new creature: old things are passed away; behold, all things are become new.', k:'I am starting this new season as a new creation. The old is genuinely behind me.'},
+      {ref:'Philippians 3:13-14', t:'...forgetting those things which are behind, and reaching forth unto those things which are before, I press toward the mark for the prize of the high calling of God in Christ Jesus.', k:'I leave what\u2019s behind where it belongs and press forward toward what\u2019s ahead.'},
+    ]
+  },
+  {
+    id:'meeting', label:'Before a Meeting',
+    intro:'For the presentation, the pitch, or the conversation you\u2019ve been dreading.',
+    verses:[
+      {ref:'Exodus 4:12', t:'Now therefore go, and I will be with thy mouth, and teach thee what thou shalt say.', k:'God is with my mouth right now. He is giving me the words I need, when I need them.'},
+      {ref:'Luke 21:15', t:'For I will give you a mouth and wisdom, which all your adversaries shall not be able to gainsay nor resist.', k:'I speak with a wisdom that stands on its own. I don\u2019t need to fear pushback.'},
+      {ref:'Proverbs 16:1', t:'The preparations of the heart in man, and the answer of the tongue, is from the LORD.', k:'I\u2019ve prepared my heart, and I trust God for the right words the moment I open my mouth.'},
+    ]
+  },
+  {
+    id:'health', label:'Health Visits',
+    intro:'For the appointment, the checkup, or the procedure — spoken alongside good medical care, not instead of it.',
+    verses:[
+      {ref:'Jeremiah 30:17', t:'For I will restore health unto thee, and I will heal thee of thy wounds, saith the LORD.', k:'God is restoring health to me. This appointment is part of that process, not a threat to it.'},
+      {ref:'Psalm 41:3', t:'The LORD will strengthen him upon the bed of languishing: thou wilt make all his bed in his sickness.', k:'The Lord strengthens me in this appointment and on this bed. I am not facing it alone.'},
+      {ref:'Exodus 15:26', t:'...for I am the LORD that healeth thee.', k:'The Lord is the One who heals me. I trust His hand over every hand that treats me.'},
+    ]
+  },
+  {
+    id:'marriage', label:'Marriage',
+    intro:'For a wedding day, or any day a marriage needs to be spoken over again.',
+    verses:[
+      {ref:'Ecclesiastes 4:9-12', t:'Two are better than one... and a threefold cord is not quickly broken.', k:'We are stronger together, bound by a cord that is not easily broken.'},
+      {ref:'Genesis 2:24', t:'Therefore shall a man leave his father and his mother, and shall cleave unto his wife: and they shall be one flesh.', k:'We are becoming one — in covenant, not just in ceremony.'},
+      {ref:'Mark 10:9', t:'What therefore God hath joined together, let not man put asunder.', k:'What God has joined together, nothing will tear apart.'},
+    ]
+  },
+  {
+    id:'parenting', label:'Over Your Children',
+    intro:'Words to speak over your children, not just about them.',
+    verses:[
+      {ref:'Isaiah 54:13', t:'And all thy children shall be taught of the LORD; and great shall be the peace of thy children.', k:'My children are taught by the Lord Himself, and great peace rests over them.'},
+      {ref:'Proverbs 22:6', t:'Train up a child in the way he should go: and when he is old, he will not depart from it.', k:'I am training my child in the way they should go, trusting the foundation will hold for life.'},
+      {ref:'Psalm 127:3', t:'Lo, children are an heritage of the LORD: and the fruit of the womb is his reward.', k:'My children are a gift entrusted to me, not a burden — I receive them as His reward.'},
+    ]
+  },
+];
+const occasionMap = Object.fromEntries(OCCASIONS.map(o => [o.id, o]));
+
+const LISTEN_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="17" height="17"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>`;
+const STOP_ICON = `<svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>`;
+
+const OT_BOOKS = new Set([
+  'Genesis','Exodus','Leviticus','Numbers','Deuteronomy','Joshua','Judges','Ruth',
+  '1 Samuel','2 Samuel','1 Kings','2 Kings','1 Chronicles','2 Chronicles','Ezra',
+  'Nehemiah','Esther','Job','Psalm','Psalms','Proverbs','Ecclesiastes','Song of Solomon',
+  'Isaiah','Jeremiah','Lamentations','Ezekiel','Daniel','Hosea','Joel','Amos','Obadiah',
+  'Jonah','Micah','Nahum','Habakkuk','Zephaniah','Haggai','Zechariah','Malachi'
+]);
+
+function parseRef(ref){
+  const m = ref.match(/^(.*?)\s(\d+):(\d+)(?:-(\d+))?$/);
+  if(!m) return { book: ref, chapter: '', verse: '' };
+  return { book: m[1], chapter: m[2], verse: m[3] };
+}
+function testamentOf(ref){
+  return OT_BOOKS.has(parseRef(ref).book) ? 'ot' : 'nt';
+}
+const BIBLE_VERSIONS = ['KJV', 'NIV', 'NKJV', 'ESV', 'NLT', 'NASB'];
+let bibleVersion = loadLocal('manna_version', 'KJV');
+function chapterUrl(ref){
+  const { book, chapter } = parseRef(ref);
+  return `https://www.biblegateway.com/passage/?search=${encodeURIComponent(book + ' ' + chapter)}&version=${bibleVersion}`;
+}
+
+const VERSES = [
+  // FAITH
+  {c:'faith', ref:'Hebrews 11:1', t:'Now faith is the substance of things hoped for, the evidence of things not seen.', k:'Faith sees before it holds. I am not moved by what I see — I am anchored in what God has promised.'},
+  {c:'faith', ref:'Romans 10:17', t:'So then faith cometh by hearing, and hearing by the word of God.', k:'My faith grows every time I open His word. I am feeding what I want to grow.'},
+  {c:'faith', ref:'Mark 11:24', t:'What things soever ye desire, when ye pray, believe that ye receive them, and ye shall have them.', k:'I pray with confidence, not doubt. I believe I receive, because His word does not return empty.'},
+  {c:'faith', ref:'2 Corinthians 5:7', t:'For we walk by faith, not by sight.', k:'I do not walk by what circumstances show me. I walk by what God has said.'},
+  {c:'faith', ref:'Matthew 17:20', t:'If ye have faith as a grain of mustard seed, ye shall say unto this mountain, Remove hence to yonder place; and it shall remove; and nothing shall be impossible unto you.', k:'My faith is small in size but never in power. Nothing is impossible for me, because nothing is impossible with God.'},
+  {c:'faith', ref:'James 1:6', t:'But let him ask in faith, nothing wavering. For he that wavereth is like a wave of the sea driven with the wind and tossed.', k:'I ask in steady faith, not tossed by doubt. My trust in God is settled, not shaken.'},
+  {c:'faith', ref:'Hebrews 11:6', t:'Without faith it is impossible to please him: for he that cometh to God must believe that he is, and that he is a rewarder of them that diligently seek him.', k:'I believe God is, and that He rewards those who seek Him. I am a diligent seeker of His presence.'},
+  {c:'faith', ref:'Mark 9:23', t:'Jesus said unto him, If thou canst believe, all things are possible to him that believeth.', k:'All things are possible to me, because I believe.'},
+
+  {c:'faith', ref:'Romans 1:17', t:'For therein is the righteousness of God revealed from faith to faith: as it is written, The just shall live by faith.', k:'The righteous life I live is a life of faith, from beginning to end.'},
+  {c:'faith', ref:'Ephesians 6:16', t:'Above all, taking the shield of faith, wherewith ye shall be able to quench all the fiery darts of the wicked.', k:'My faith is a shield that puts out every fiery dart aimed at me.'},
+  {c:'faith', ref:'1 John 5:4', t:'For whatsoever is born of God overcometh the world: and this is the victory that overcometh the world, even our faith.', k:'I overcome the world, because I am born of God and I believe.'},
+  // HOPE
+  {c:'hope', ref:'Jeremiah 29:11', t:'For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end.', k:'God has a good plan for my life. My future is held by thoughts of peace, not evil.'},
+  {c:'hope', ref:'Romans 15:13', t:'Now the God of hope fill you with all joy and peace in believing, that ye may abound in hope, through the power of the Holy Ghost.', k:'I am filled with joy and peace as I believe. I abound in hope by the power of the Holy Ghost.'},
+  {c:'hope', ref:'Romans 12:12', t:'Rejoicing in hope; patient in tribulation; continuing instant in prayer.', k:'I rejoice in hope, I am patient in hardship, and I stay in constant conversation with God.'},
+  {c:'hope', ref:'Lamentations 3:22-23', t:'It is of the LORD\'s mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness.', k:'His mercy is new for me this morning. I am not consumed, because His compassion never fails.'},
+  {c:'hope', ref:'Romans 8:24-25', t:'For we are saved by hope: but hope that is seen is not hope: for what a man seeth, why doth he yet hope for? But if we hope for that we see not, then do we with patience wait for it.', k:'I wait with patience for what I cannot yet see. My hope does not depend on my sight.'},
+  {c:'hope', ref:'Psalm 71:14', t:'But I will hope continually, and will yet praise thee more and more.', k:'I hope continually. My praise grows louder, not quieter, the longer I wait.'},
+  {c:'hope', ref:'1 Peter 1:3', t:'Blessed be the God and Father of our Lord Jesus Christ, which according to his abundant mercy hath begotten us again unto a lively hope by the resurrection of Jesus Christ from the dead.', k:'I have been born again into a living hope through the resurrection of Jesus Christ.'},
+  {c:'hope', ref:'Titus 2:13', t:'Looking for that blessed hope, and the glorious appearing of the great God and our Saviour Jesus Christ.', k:'I live looking forward, not backward. My hope is fixed on His appearing.'},
+  {c:'hope', ref:'Psalm 39:7', t:'And now, Lord, what wait I for? my hope is in thee.', k:'My hope is not in circumstances changing. My hope is in the Lord Himself.'},
+
+  {c:'hope', ref:'Psalm 130:5', t:'I wait for the LORD, my soul doth wait, and in his word do I hope.', k:'My soul waits for the Lord, and I put my hope in His word.'},
+  {c:'hope', ref:'Hebrews 6:19', t:'Which hope we have as an anchor of the soul, both sure and stedfast, and which entereth into that within the veil.', k:'My hope is an anchor for my soul — sure, steady, and unmoved by the storm.'},
+  {c:'hope', ref:'Romans 5:5', t:'And hope maketh not ashamed; because the love of God is shed abroad in our hearts by the Holy Ghost which is given unto us.', k:'My hope will not disappoint me, because His love has already been poured into my heart.'},
+  // LOVE
+  {c:'love', ref:'1 Corinthians 13:4-7', t:'Charity suffereth long, and is kind; charity envieth not; charity vaunteth not itself, is not puffed up, doth not behave itself unseemly, seeketh not her own, is not easily provoked, thinketh no evil; rejoiceth not in iniquity, but rejoiceth in the truth; beareth all things, believeth all things, hopeth all things, endureth all things.', k:'I choose to love patiently and without envy. The love I give is not proud, but it endures.'},
+  {c:'love', ref:'1 John 4:19', t:'We love him, because he first loved us.', k:'I love because I was first loved. His love is the source, not my own effort.'},
+  {c:'love', ref:'Romans 5:8', t:'But God commendeth his love toward us, in that, while we were yet sinners, Christ died for us.', k:'I was loved before I was worthy. That love has not changed.'},
+  {c:'love', ref:'1 John 4:18', t:'There is no fear in love; but perfect love casteth out fear: because fear hath torment. He that feareth is not made perfect in love.', k:'I am not tormented by fear, because I am held by perfect love.'},
+  {c:'love', ref:'John 15:13', t:'Greater love hath no man than this, that a man lay down his life for his friends.', k:'I have been loved with the greatest love there is — a love that laid itself down for me.'},
+  {c:'love', ref:'1 John 4:16', t:'And we have known and believed the love that God hath to us. God is love; and he that dwelleth in love dwelleth in God, and God in him.', k:'I dwell in love, and love dwells in me, because I dwell in God.'},
+  {c:'love', ref:'Romans 8:38-39', t:'For I am persuaded, that neither death, nor life, nor angels, nor principalities, nor powers, nor things present, nor things to come, nor height, nor depth, nor any other creature, shall be able to separate us from the love of God, which is in Christ Jesus our Lord.', k:'Nothing in life or death can separate me from the love of God.'},
+  {c:'love', ref:'Zephaniah 3:17', t:'The LORD thy God in the midst of thee is mighty; he will save, he will rejoice over thee with joy; he will rest in his love, he will joy over thee with singing.', k:'God rejoices over me with singing. I am not just tolerated — I am delighted in.'},
+
+  {c:'love', ref:'John 13:34', t:'A new commandment I give unto you, That ye love one another; as I have loved you, that ye also love one another.', k:'I love others the way I have been loved — not by my own standard, but His.'},
+  {c:'love', ref:'1 Peter 4:8', t:'And above all things have fervent charity among yourselves: for charity shall cover the multitude of sins.', k:'My love covers, rather than exposes, the faults of the people around me.'},
+  {c:'love', ref:'1 Corinthians 16:14', t:'Let all your things be done with charity.', k:'Whatever I do today, I do it wrapped in love.'},
+  // HEALING
+  {c:'healing', ref:'Jeremiah 17:14', t:'Heal me, O LORD, and I shall be healed; save me, and I shall be saved: for thou art my praise.', k:'I am healed because the Lord has healed me. He is my praise in every season of recovery.'},
+  {c:'healing', ref:'Psalm 147:3', t:'He healeth the broken in heart, and bindeth up their wounds.', k:'My broken places are being healed. My wounds are being bound up by His own hand.'},
+  {c:'healing', ref:'Isaiah 53:5', t:'But he was wounded for our transgressions, he was bruised for our iniquities: the chastisement of our peace was upon him; and with his stripes we are healed.', k:'I am healed by His stripes. His wounds are the reason for my wholeness.'},
+  {c:'healing', ref:'Exodus 15:26', t:'...for I am the LORD that healeth thee.', k:'The Lord is my healer. That is who He is, not just what He does.'},
+  {c:'healing', ref:'Psalm 30:2', t:'O LORD my God, I cried unto thee, and thou hast healed me.', k:'I cried out, and I was heard. Healing is already on its way to me.'},
+  {c:'healing', ref:'James 5:15', t:'And the prayer of faith shall save the sick, and the Lord shall raise him up; and if he have committed sins, they shall be forgiven him.', k:'My prayer is a prayer of faith. I expect to be raised up.'},
+  {c:'healing', ref:'3 John 1:2', t:'Beloved, I wish above all things that thou mayest prosper and be in health, even as thy soul prospereth.', k:'I am prospering in body as my soul prospers. Wholeness is God\'s wish for me.'},
+  {c:'healing', ref:'Psalm 103:2-3', t:'Bless the LORD, O my soul, and forget not all his benefits: who forgiveth all thine iniquities; who healeth all thine diseases.', k:'I do not forget His benefits. I am forgiven and I am healed.'},
+  {c:'healing', ref:'Matthew 8:17', t:'...that it might be fulfilled which was spoken by Esaias the prophet, saying, Himself took our infirmities, and bare our sicknesses.', k:'He carried my sickness so I would not have to. I walk in the freedom that cost Him everything.'},
+
+  {c:'healing', ref:'Malachi 4:2', t:'But unto you that fear my name shall the Sun of righteousness arise with healing in his wings...', k:'Healing rises over me like the sun, with light in its wings.'},
+  {c:'healing', ref:'Psalm 41:3', t:'The LORD will strengthen him upon the bed of languishing: thou wilt make all his bed in his sickness.', k:'Even on the hardest days, He is strengthening and sustaining me.'},
+  {c:'healing', ref:'Jeremiah 33:6', t:'Behold, I will bring it health and cure, and I will cure them, and will reveal unto them the abundance of peace and truth.', k:'He is bringing me health and a cure, and abundant peace along with it.'},
+  // COMFORT
+  {c:'comfort', ref:'Psalm 34:18', t:'The LORD is nigh unto them that are of a broken heart; and saveth such as be of a contrite spirit.', k:'God is near to me in my brokenness. He has not stepped back — He has drawn close.'},
+  {c:'comfort', ref:'Psalm 42:11', t:'Why art thou cast down, O my soul? and why art thou disquieted within me? hope thou in God: for I shall yet praise him, who is the health of my countenance, and my God.', k:'I speak to my own soul today: hope in God. I will yet praise Him again.'},
+  {c:'comfort', ref:'Matthew 11:28', t:'Come unto me, all ye that labour and are heavy laden, and I will give you rest.', k:'I bring my weariness to Him, and I receive real rest in return.'},
+  {c:'comfort', ref:'Philippians 4:6-7', t:'Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God. And the peace of God, which passeth all understanding, shall keep your hearts and minds through Christ Jesus.', k:'I lay my worries down in prayer. Peace that makes no earthly sense is guarding my heart right now.'},
+  {c:'comfort', ref:'2 Corinthians 4:8-9', t:'We are troubled on every side, yet not distressed; we are perplexed, but not in despair; persecuted, but not forsaken; cast down, but not destroyed.', k:'I may be pressed, but I am not crushed. I am not forsaken, and I will not be destroyed.'},
+  {c:'comfort', ref:'Psalm 34:17', t:'The righteous cry, and the LORD heareth, and delivereth them out of all their troubles.', k:'When I cry out, I am heard. Deliverance is already moving toward me.'},
+  {c:'comfort', ref:'1 Peter 5:7', t:'Casting all your care upon him; for he careth for you.', k:'I hand my cares to Him today, because He genuinely cares for me.'},
+  {c:'comfort', ref:'2 Corinthians 1:3-4', t:'Blessed be God, even the Father of our Lord Jesus Christ, the Father of mercies, and the God of all comfort; who comforteth us in all our tribulation, that we may be able to comfort them which are in any trouble, by the comfort wherewith we ourselves are comforted of God.', k:'I am comforted so that I can comfort someone else. My pain is not wasted.'},
+  {c:'comfort', ref:'Psalm 23:4', t:'Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they comfort me.', k:'I am walking through, not staying in, the valley. I fear no evil, because He is with me.'},
+
+  {c:'comfort', ref:'Isaiah 51:12', t:'I, even I, am he that comforteth you...', k:'He Himself is the one comforting me right now.'},
+  {c:'comfort', ref:'2 Thessalonians 2:16-17', t:'...comfort your hearts, and stablish you in every good word and work.', k:'My heart is comforted and established in every good word and work.'},
+  {c:'comfort', ref:'Isaiah 66:13', t:'As one whom his mother comforteth, so will I comfort you...', k:'I am comforted the way a mother comforts her child — tenderly, personally.'},
+  // PEACE
+  {c:'peace', ref:'John 14:27', t:'Peace I leave with you, my peace I give unto you: not as the world giveth, give I unto you. Let not your heart be troubled, neither let it be afraid.', k:'The peace I carry is not the world\'s peace. My heart is not troubled and it is not afraid.'},
+  {c:'peace', ref:'Isaiah 26:3', t:'Thou wilt keep him in perfect peace, whose mind is stayed on thee: because he trusteth in thee.', k:'My mind is fixed on Him, and I am kept in perfect peace.'},
+  {c:'peace', ref:'Philippians 4:7', t:'And the peace of God, which passeth all understanding, shall keep your hearts and minds through Christ Jesus.', k:'A peace beyond my own understanding is standing guard over my heart and mind.'},
+  {c:'peace', ref:'Numbers 6:24-26', t:'The LORD bless thee, and keep thee: the LORD make his face shine upon thee, and be gracious unto thee: the LORD lift up his countenance upon thee, and give thee peace.', k:'I am blessed and kept. His face shines on me and gives me peace.'},
+  {c:'peace', ref:'Psalm 29:11', t:'The LORD will give strength unto his people; the LORD will bless his people with peace.', k:'I receive strength for today and peace for what\'s ahead.'},
+  {c:'peace', ref:'Colossians 3:15', t:'And let the peace of God rule in your hearts, to the which also ye are called in one body; and be ye thankful.', k:'I let peace rule in my heart today, not anxiety, and I choose to be thankful.'},
+  {c:'peace', ref:'Romans 5:1', t:'Therefore being justified by faith, we have peace with God through our Lord Jesus Christ.', k:'I am at peace with God. That question has already been settled.'},
+  {c:'peace', ref:'Psalm 119:165', t:'Great peace have they which love thy law: and nothing shall offend them.', k:'I walk in great peace because I love His word. I am not easily shaken.'},
+  {c:'peace', ref:'John 16:33', t:'These things I have spoken unto you, that in me ye might have peace. In the world ye shall have tribulation: but be of good cheer; I have overcome the world.', k:'I have peace in Him, whatever the world brings. He has already overcome it.'},
+
+  {c:'peace', ref:'Psalm 4:8', t:'I will both lay me down in peace, and sleep: for thou, LORD, only makest me dwell in safety.', k:'I lie down and sleep in peace, because He alone keeps me safe.'},
+  {c:'peace', ref:'Galatians 5:22', t:'But the fruit of the Spirit is love, joy, peace, longsuffering, gentleness, goodness, faith.', k:'Peace is growing in me as fruit of His Spirit, not something I have to manufacture.'},
+  {c:'peace', ref:'2 Thessalonians 3:16', t:'Now the Lord of peace himself give you peace always by all means. The Lord be with you all.', k:'The Lord of peace gives me peace at all times, in every situation.'},
+  // STRENGTH
+  {c:'strength', ref:'Philippians 4:13', t:'I can do all things through Christ which strengtheneth me.', k:'I am equipped for what today requires, because His strength is working through me.'},
+  {c:'strength', ref:'Isaiah 40:31', t:'But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.', k:'My strength is being renewed as I wait on Him. I will not grow weary. I will not faint.'},
+  {c:'strength', ref:'Psalm 46:1', t:'God is our refuge and strength, a very present help in trouble.', k:'God is my refuge, and He is present with me in this trouble, not distant from it.'},
+  {c:'strength', ref:'2 Corinthians 12:9', t:'And he said unto me, My grace is sufficient for thee: for my strength is made perfect in weakness.', k:'My weakness is not disqualifying — it is exactly where His strength shows up strongest.'},
+  {c:'strength', ref:'Joshua 1:9', t:'Have not I commanded thee? Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest.', k:'I am strong and courageous. I am not afraid, because God goes with me everywhere I go.'},
+  {c:'strength', ref:'Nehemiah 8:10', t:'...for the joy of the LORD is your strength.', k:'His joy is my strength today, not my circumstances.'},
+  {c:'strength', ref:'Psalm 27:1', t:'The LORD is my light and my salvation; whom shall I fear? the LORD is the strength of my life; of whom shall I be afraid?', k:'I fear no one and nothing, because the Lord is the strength of my life.'},
+  {c:'strength', ref:'Psalm 28:7', t:'The LORD is my strength and my shield; my heart trusted in him, and I am helped: therefore my heart greatly rejoiceth; and with my song will I praise him.', k:'My heart trusts Him, and I have been helped. My heart rejoices, not worries.'},
+  {c:'strength', ref:'Habakkuk 3:19', t:'The LORD God is my strength, and he will make my feet like hinds\' feet, and he will make me to walk upon mine high places.', k:'He is making my footing sure, even on the hardest ground. I am being led higher, not lower.'},
+
+  {c:'strength', ref:'Deuteronomy 33:25', t:'...as thy days, so shall thy strength be.', k:'My strength will match whatever today demands.'},
+  {c:'strength', ref:'Isaiah 12:2', t:'...for the LORD JEHOVAH is my strength and my song; he also is become my salvation.', k:'The Lord is my strength and my song, and He has become my salvation.'},
+  {c:'strength', ref:'Ephesians 6:10', t:'Finally, my brethren, be strong in the Lord, and in the power of his might.', k:'I am strong, not in myself, but in the Lord and the power of His might.'},
+  // COURAGE
+  {c:'courage', ref:'Joshua 1:9', t:'Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest.', k:'I am strong and courageous today, wherever I go, because I am not going alone.'},
+  {c:'courage', ref:'Deuteronomy 31:6', t:'Be strong and of a good courage, fear not, nor be afraid of them: for the LORD thy God, he it is that doth go with thee; he will not fail thee, nor forsake thee.', k:'I refuse fear. He will not fail me, and He will not forsake me.'},
+  {c:'courage', ref:'1 Corinthians 16:13', t:'Watch ye, stand fast in the faith, quit you like men, be strong.', k:'I stand firm today. I am alert, steady, and unmoved.'},
+  {c:'courage', ref:'Psalm 27:14', t:'Wait on the LORD: be of good courage, and he shall strengthen thine heart: wait, I say, on the LORD.', k:'I wait on the Lord with courage, and He is strengthening my heart even now.'},
+  {c:'courage', ref:'Isaiah 41:10', t:'Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee; yea, I will uphold thee with the right hand of my righteousness.', k:'I will not fear, because I am held up by His own right hand.'},
+  {c:'courage', ref:'Deuteronomy 31:8', t:'And the LORD, he it is that doth go before thee; he will be with thee, he will not fail thee, neither forsake thee: fear not, neither be dismayed.', k:'He goes before me into what I\'m facing. I have nothing to fear.'},
+  {c:'courage', ref:'2 Timothy 1:7', t:'For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind.', k:'Fear is not what God gave me. He gave me power, love, and a sound mind — and that is what I walk in.'},
+  {c:'courage', ref:'Psalm 31:24', t:'Be of good courage, and he shall strengthen your heart, all ye that hope in the LORD.', k:'My hope is in the Lord, so my courage is not borrowed — it is being built in me.'},
+
+  {c:'courage', ref:'Joshua 10:25', t:'...Fear not, nor be dismayed, be strong and of good courage...', k:'I refuse fear and dismay. I am strong and courageous today.'},
+  {c:'courage', ref:'1 Chronicles 28:20', t:'...be strong and of good courage, and do it: fear not, nor be dismayed: for the LORD God, even my God, will be with thee...', k:'I do the work in front of me without fear, because God is with me in it.'},
+  {c:'courage', ref:'Psalm 118:6', t:'The LORD is on my side; I will not fear: what can man do unto me?', k:'The Lord is on my side. I will not fear what anyone can do to me.'},
+  // ANXIETY
+  {c:'anxiety', ref:'Matthew 6:34', t:'Take therefore no thought for the morrow: for the morrow shall take thought for the things of itself. Sufficient unto the day is the evil thereof.', k:'I stay in today. Tomorrow\'s worries are not mine to carry yet.'},
+  {c:'anxiety', ref:'Psalm 55:22', t:'Cast thy burden upon the LORD, and he shall sustain thee: he shall never suffer the righteous to be moved.', k:'I hand this weight over to Him. I will be sustained, not shaken.'},
+  {c:'anxiety', ref:'Philippians 4:6', t:'Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God.', k:'I bring my anxious thoughts to God in prayer instead of carrying them alone.'},
+  {c:'anxiety', ref:'John 14:1', t:'Let not your heart be troubled: ye believe in God, believe also in me.', k:'My heart does not have to be troubled. I choose to believe instead of spiral.'},
+  {c:'anxiety', ref:'Psalm 94:19', t:'In the multitude of my thoughts within me thy comforts delight my soul.', k:'Even when my thoughts multiply, His comfort reaches me in the middle of them.'},
+  {c:'anxiety', ref:'Matthew 6:25', t:'Take no thought for your life, what ye shall eat, or what ye shall drink; nor yet for your body, what ye shall put on. Is not the life more than meat, and the body than raiment?', k:'My life is held by more than my circumstances can measure. I loosen my grip on control.'},
+  {c:'anxiety', ref:'Proverbs 12:25', t:'Heaviness in the heart of man maketh it stoop: but a good word maketh it glad.', k:'I let His word be the good word that lifts what is heavy in me right now.'},
+  {c:'anxiety', ref:'Psalm 56:3', t:'What time I am afraid, I will trust in thee.', k:'When fear shows up, trust is my answer, not panic.'},
+
+  {c:'anxiety', ref:'Isaiah 43:1-2', t:'...Fear not: for I have redeemed thee, I have called thee by thy name; thou art mine. When thou passest through the waters, I will be with thee...', k:'I am called by name and I belong to Him. When I pass through hard waters, He is with me.'},
+  {c:'anxiety', ref:'Luke 12:25', t:'And which of you with taking thought can add to his stature one cubit?', k:'Worry adds nothing to my life. I release what I cannot control.'},
+  {c:'anxiety', ref:'Psalm 118:5', t:'I called upon the LORD in distress: the LORD answered me, and set me in a large place.', k:'I called out in my distress, and I was answered and set free.'},
+  // FORGIVENESS
+  {c:'forgiveness', ref:'Colossians 3:13', t:'Forbearing one another, and forgiving one another, if any man have a quarrel against any: even as Christ forgave you, so also do ye.', k:'I forgive as I have been forgiven. I release what I am tempted to hold onto.'},
+  {c:'forgiveness', ref:'Ephesians 4:32', t:'And be ye kind one to another, tenderhearted, forgiving one another, even as God for Christ\'s sake hath forgiven you.', k:'I choose kindness and a tender heart over bitterness. I have been forgiven, so I forgive.'},
+  {c:'forgiveness', ref:'Matthew 6:14-15', t:'For if ye forgive men their trespasses, your heavenly Father will also forgive you: but if ye forgive not men their trespasses, neither will your Father forgive your trespasses.', k:'I let go of what was done to me, because I have been freely forgiven myself.'},
+  {c:'forgiveness', ref:'1 John 1:9', t:'If we confess our sins, he is faithful and just to forgive us our sins, and to cleanse us from all unrighteousness.', k:'I confess honestly, and I am cleansed completely. Nothing I bring to Him is too much.'},
+  {c:'forgiveness', ref:'Psalm 103:12', t:'As far as the east is from the west, so far hath he removed our transgressions from us.', k:'My past sin has been removed as far as east is from west. It is not following me.'},
+  {c:'forgiveness', ref:'Micah 7:19', t:'He will turn again, he will have compassion upon us; he will subdue our iniquities; and thou wilt cast all their sins into the depths of the sea.', k:'My sin has been cast into the depths. I am not defined by what has been thrown away.'},
+  {c:'forgiveness', ref:'Luke 6:37', t:'Judge not, and ye shall not be judged: condemn not, and ye shall not be condemned: forgive, and ye shall be forgiven.', k:'I choose forgiveness over judgment, toward others and toward myself.'},
+  {c:'forgiveness', ref:'Isaiah 1:18', t:'Come now, and let us reason together, saith the LORD: though your sins be as scarlet, they shall be as white as snow; though they be red like crimson, they shall be as wool.', k:'Whatever stain I am carrying, He makes white as snow. I am clean.'},
+
+  {c:'forgiveness', ref:'Mark 11:25', t:'And when ye stand praying, forgive, if ye have ought against any: that your Father also which is in heaven may forgive you your trespasses.', k:'I forgive freely as I stand before God, holding nothing against anyone.'},
+  {c:'forgiveness', ref:'Acts 3:19', t:'Repent ye therefore, and be converted, that your sins may be blotted out, when the times of refreshing shall come from the presence of the Lord.', k:'I turn back to Him, and my sins are wiped away.'},
+  {c:'forgiveness', ref:'Psalm 32:1', t:'Blessed is he whose transgression is forgiven, whose sin is covered.', k:'I am blessed — my wrongdoing is forgiven and covered.'},
+  // GRATITUDE
+  {c:'gratitude', ref:'1 Thessalonians 5:18', t:'In every thing give thanks: for this is the will of God in Christ Jesus concerning you.', k:'I give thanks in this, not just after it. Gratitude is my will, not my mood.'},
+  {c:'gratitude', ref:'Psalm 100:4', t:'Enter into his gates with thanksgiving, and into his courts with praise: be thankful unto him, and bless his name.', k:'I come to Him with thanksgiving today, not empty-handed.'},
+  {c:'gratitude', ref:'Colossians 3:17', t:'And whatsoever ye do in word or deed, do all in the name of the Lord Jesus, giving thanks to God and the Father by him.', k:'Everything I do today, I do with a thankful heart attached to it.'},
+  {c:'gratitude', ref:'Psalm 107:1', t:'O give thanks unto the LORD, for he is good: for his mercy endureth for ever.', k:'His mercy toward me does not run out. I have every reason to give thanks.'},
+  {c:'gratitude', ref:'James 1:17', t:'Every good gift and every perfect gift is from above, and cometh down from the Father of lights, with whom is no variableness, neither shadow of turning.', k:'I trace every good thing in my life back to Him. He does not change, and neither does His goodness.'},
+  {c:'gratitude', ref:'Psalm 136:1', t:'O give thanks unto the LORD; for he is good: for his mercy endureth for ever.', k:'I give thanks, because His goodness is not seasonal — it endures.'},
+  {c:'gratitude', ref:'Colossians 4:2', t:'Continue in prayer, and watch in the same with thanksgiving.', k:'I stay in prayer and I stay thankful, even while I wait.'},
+  {c:'gratitude', ref:'Psalm 118:24', t:'This is the day which the LORD hath made; we will rejoice and be glad in it.', k:'This day was made by Him. I choose to rejoice in it, not just get through it.'},
+
+  {c:'gratitude', ref:'Psalm 92:1', t:'It is a good thing to give thanks unto the LORD, and to sing praises unto thy name, O most High.', k:'It is good for me to give thanks and sing His praise today.'},
+  {c:'gratitude', ref:'Ephesians 5:20', t:'Giving thanks always for all things unto God and the Father in the name of our Lord Jesus Christ.', k:'I give thanks for all things, not just the easy ones.'},
+  {c:'gratitude', ref:'Hebrews 13:15', t:'By him therefore let us offer the sacrifice of praise to God continually, that is, the fruit of our lips giving thanks to his name.', k:'My words today are a continual offering of praise to His name.'},
+  // WISDOM
+  {c:'wisdom', ref:'James 1:5', t:'If any of you lack wisdom, let him ask of God, that giveth to all men liberally, and upbraideth not; and it shall be given him.', k:'I ask God for wisdom freely, and He gives it freely, without shaming me for needing it.'},
+  {c:'wisdom', ref:'Proverbs 3:5-6', t:'Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths.', k:'I trust Him over my own understanding, and He is directing my path.'},
+  {c:'wisdom', ref:'Proverbs 9:10', t:'The fear of the LORD is the beginning of wisdom: and the knowledge of the holy is understanding.', k:'My reverence for God is the starting point of real wisdom in my life.'},
+  {c:'wisdom', ref:'Proverbs 2:6', t:'For the LORD giveth wisdom: out of his mouth cometh knowledge and understanding.', k:'The wisdom I need for today comes from Him, not from my own striving.'},
+  {c:'wisdom', ref:'Proverbs 16:9', t:'A man\'s heart deviseth his way: but the LORD directeth his steps.', k:'I make my plans, but I trust Him to direct my steps.'},
+  {c:'wisdom', ref:'Psalm 119:105', t:'Thy word is a lamp unto my feet, and a light unto my path.', k:'His word lights only what I need to see for the step in front of me — and that is enough.'},
+  {c:'wisdom', ref:'Colossians 2:3', t:'In whom are hid all the treasures of wisdom and knowledge.', k:'Everything I am searching for is already found in Him.'},
+  {c:'wisdom', ref:'Proverbs 4:7', t:'Wisdom is the principal thing; therefore get wisdom: and with all thy getting get understanding.', k:'I pursue wisdom above status or speed. It is the thing worth getting first.'},
+
+  {c:'wisdom', ref:'Ecclesiastes 7:12', t:'For wisdom is a defence, and money is a defence: but the excellency of knowledge is, that wisdom giveth life to them that have it.', k:'Wisdom is defending and preserving my life today.'},
+  {c:'wisdom', ref:'Proverbs 1:7', t:'The fear of the LORD is the beginning of knowledge: but fools despise wisdom and instruction.', k:'My reverence for God is where real knowledge begins in me.'},
+  {c:'wisdom', ref:'James 3:17', t:'But the wisdom that is from above is first pure, then peaceable, gentle, and easy to be intreated, full of mercy and good fruits, without partiality, and without hypocrisy.', k:'The wisdom I walk in is pure, peaceable, and full of mercy — not selfish or divided.'},
+  // IDENTITY IN CHRIST
+  {c:'identity', ref:'2 Corinthians 5:17', t:'Therefore if any man be in Christ, he is a new creature: old things are passed away; behold, all things are become new.', k:'I am a new creation. My old story does not get the final word over my life.'},
+  {c:'identity', ref:'Galatians 2:20', t:'I am crucified with Christ: nevertheless I live; yet not I, but Christ liveth in me.', k:'I am not living this life on my own strength. Christ lives in me.'},
+  {c:'identity', ref:'Ephesians 2:10', t:'For we are his workmanship, created in Christ Jesus unto good works, which God hath before ordained that we should walk in them.', k:'I am His workmanship, made on purpose, for a purpose.'},
+  {c:'identity', ref:'1 John 3:1', t:'Behold, what manner of love the Father hath bestowed upon us, that we should be called the sons of God.', k:'I am called a child of God. That is not a title I earned — it is one I was given.'},
+  {c:'identity', ref:'Romans 8:16-17', t:'The Spirit itself beareth witness with our spirit, that we are the children of God: and if children, then heirs; heirs of God, and joint-heirs with Christ.', k:'I am not just forgiven — I am an heir. Everything that is His is now mine to share.'},
+  {c:'identity', ref:'Psalm 139:14', t:'I will praise thee; for I am fearfully and wonderfully made: marvellous are thy works.', k:'I am fearfully and wonderfully made. I do not have to earn the right to exist as I am.'},
+  {c:'identity', ref:'Colossians 3:3', t:'For ye are dead, and your life is hid with Christ in God.', k:'My real life is hidden safely with Christ. Nothing can reach it there.'},
+  {c:'identity', ref:'1 Peter 2:9', t:'But ye are a chosen generation, a royal priesthood, an holy nation, a peculiar people; that ye should shew forth the praises of him who hath called you out of darkness into his marvellous light.', k:'I am chosen, and I have been brought out of darkness into marvellous light.'},
+
+  {c:'identity', ref:'Galatians 3:26', t:'For ye are all the children of God by faith in Christ Jesus.', k:'I am a child of God by faith. That is settled, not up for debate.'},
+  {c:'identity', ref:'Ephesians 1:4-5', t:'According as he hath chosen us in him before the foundation of the world...having predestinated us unto the adoption of children by Jesus Christ to himself...', k:'I was chosen and adopted before the world even began. I am not an accident.'},
+  {c:'identity', ref:'2 Corinthians 5:21', t:'For he hath made him to be sin for us, who knew no sin; that we might be made the righteousness of God in him.', k:'I am made the righteousness of God in Christ, because of what He did, not what I did.'},
+  // SALVATION
+  {c:'salvation', ref:'John 3:16', t:'For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.', k:'I believe in Him, and I have everlasting life. That is a settled fact, not a hope.'},
+  {c:'salvation', ref:'Romans 10:9', t:'That if thou shalt confess with thy mouth the Lord Jesus, and shalt believe in thine heart that God hath raised him from the dead, thou shalt be saved.', k:'I confess Jesus as Lord, and I believe in my heart He was raised. I am saved.'},
+  {c:'salvation', ref:'Ephesians 2:8-9', t:'For by grace are ye saved through faith; and that not of yourselves: it is the gift of God: not of works, lest any man should boast.', k:'My salvation is a gift, not a wage. I did not earn it, and I cannot lose it by failing to earn it.'},
+  {c:'salvation', ref:'Acts 4:12', t:'Neither is there salvation in any other: for there is none other name under heaven given among men, whereby we must be saved.', k:'My salvation rests on one name, and that name is enough.'},
+  {c:'salvation', ref:'Romans 6:23', t:'For the wages of sin is death; but the gift of God is eternal life through Jesus Christ our Lord.', k:'I have received a gift, not a wage. Eternal life is mine through Him.'},
+  {c:'salvation', ref:'Titus 3:5', t:'Not by works of righteousness which we have done, but according to his mercy he saved us, by the washing of regeneration, and renewing of the Holy Ghost.', k:'I was saved by mercy, not by my own righteousness. I have been washed and made new.'},
+  {c:'salvation', ref:'John 14:6', t:'Jesus saith unto him, I am the way, the truth, and the life: no man cometh unto the Father, but by me.', k:'I have found the way, the truth, and the life. My path to the Father is secure.'},
+  {c:'salvation', ref:'Romans 8:1', t:'There is therefore now no condemnation to them which are in Christ Jesus, who walk not after the flesh, but after the Spirit.', k:'There is no condemnation over me. I am in Christ, and that changes everything.'},
+
+  {c:'salvation', ref:'Luke 19:10', t:'For the Son of man is come to seek and to save that which was lost.', k:'I was lost, and He came looking for me.'},
+  {c:'salvation', ref:'1 Timothy 1:15', t:'...Christ Jesus came into the world to save sinners; of whom I am chief.', k:'Christ came for sinners, and that includes me. I do not have to pretend otherwise.'},
+  {c:'salvation', ref:'Hebrews 7:25', t:'Wherefore he is able also to save them to the uttermost that come unto God by him, seeing he ever liveth to make intercession for them.', k:'I am saved to the uttermost, because He is always interceding for me.'},
+  // RESTORATION
+  {c:'restoration', ref:'Joel 2:25', t:'And I will restore to you the years that the locust hath eaten, the cankerworm, and the caterpiller, and the palmerworm, my great army which I sent among you.', k:'The years I thought were wasted are being restored to me. God is not done rebuilding what was lost.'},
+  {c:'restoration', ref:'Psalm 23:3', t:'He restoreth my soul: he leadeth me in the paths of righteousness for his name\'s sake.', k:'My soul is being restored. He is leading me in the right direction, for His name\'s sake.'},
+  {c:'restoration', ref:'Psalm 51:12', t:'Restore unto me the joy of thy salvation; and uphold me with thy free spirit.', k:'The joy I lost is being returned to me, and I am upheld by His free spirit.'},
+  {c:'restoration', ref:'Jeremiah 30:17', t:'For I will restore health unto thee, and I will heal thee of thy wounds, saith the LORD.', k:'I am being restored to health. My wounds are being healed by His own hand.'},
+  {c:'restoration', ref:'Isaiah 61:7', t:'For your shame ye shall have double; and for confusion they shall rejoice in their portion: therefore in their land they shall possess the double: everlasting joy shall be unto them.', k:'Instead of shame, I receive a double portion. My story ends in everlasting joy, not disgrace.'},
+  {c:'restoration', ref:'Job 42:10', t:'And the LORD turned the captivity of Job, when he prayed for his friends: also the LORD gave Job twice as much as he had before.', k:'What was taken from me is being turned around. God gives back more than what was lost.'},
+  {c:'restoration', ref:'Joel 2:26', t:'And ye shall eat in plenty, and be satisfied, and praise the name of the LORD your God, that hath dealt wondrously with you: and my people shall never be ashamed.', k:'I will eat in plenty and be satisfied. I will never be put to shame.'},
+  {c:'restoration', ref:'Zechariah 9:12', t:'Turn you to the strong hold, ye prisoners of hope: even to day do I declare that I will render double unto thee.', k:'I am a prisoner of hope, and double restoration is declared over my life today.'},
+
+  {c:'restoration', ref:'Psalm 71:20-21', t:'...thou shalt quicken me again, and shalt bring me up again from the depths of the earth. Thou shalt increase my greatness, and comfort me on every side.', k:'He is bringing me back up from the depths, and increasing me on every side.'},
+  {c:'restoration', ref:'Isaiah 40:29', t:'He giveth power to the faint; and to them that have no might he increaseth strength.', k:'Power is given to me in my faint moments. My strength is being increased, not used up.'},
+  {c:'restoration', ref:'Hosea 6:1', t:'Come, and let us return unto the LORD: for he hath torn, and he will heal us; he hath smitten, and he will bind us up.', k:'I return to Him, trusting that the same hand that allowed the tear is the hand that heals it.'},
+  // PROVISION
+  {c:'provision', ref:'Philippians 4:19', t:'But my God shall supply all your need according to his riches in glory by Christ Jesus.', k:'Every need I have is already covered by His riches, not by my own resources.'},
+  {c:'provision', ref:'Matthew 6:33', t:'But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you.', k:'I seek His kingdom first, and everything else I need is added, not withheld.'},
+  {c:'provision', ref:'Psalm 23:1', t:'The LORD is my shepherd; I shall not want.', k:'The Lord is my shepherd. I lack nothing.'},
+  {c:'provision', ref:'Matthew 6:26', t:'Behold the fowls of the air: for they sow not, neither do they reap, nor gather into barns; yet your heavenly Father feedeth them. Are ye not much better than they?', k:'I am cared for the way the birds are cared for. I do not have to strive in fear over provision.'},
+  {c:'provision', ref:'Psalm 34:10', t:'The young lions do lack, and suffer hunger: but they that seek the LORD shall not want any good thing.', k:'I seek the Lord, and I will not lack any good thing.'},
+  {c:'provision', ref:'2 Corinthians 9:8', t:'And God is able to make all grace abound toward you; that ye, always having all sufficiency in all things, may abound to every good work.', k:'Grace abounds toward me so I always have enough — and enough left over to give.'},
+  {c:'provision', ref:'Psalm 37:25', t:'I have been young, and now am old; yet have I not seen the righteous forsaken, nor his seed begging bread.', k:'I will not be forsaken. Provision follows the righteous, generation after generation.'},
+  {c:'provision', ref:'Deuteronomy 8:18', t:'But thou shalt remember the LORD thy God: for it is he that giveth thee power to get wealth, that he may establish his covenant which he sware unto thy fathers, as it is this day.', k:'It is God who gives me the power to prosper. I remember the source, not just the supply.'},
+
+  {c:'provision', ref:'Genesis 22:14', t:'...Jehovahjireh: as it is said to this day, In the mount of the LORD it shall be seen.', k:'The Lord provides. I have seen this before, and I will see it again.'},
+  {c:'provision', ref:'Luke 12:24', t:'Consider the ravens: for they neither sow nor reap...and God feedeth them: how much more are ye better than the fowls?', k:'I am valuable to Him — far more cared for than the birds He already feeds.'},
+  {c:'provision', ref:'2 Corinthians 9:10', t:'Now he that ministereth seed to the sower both minister bread for your food, and multiply your seed sown, and increase the fruits of your righteousness.', k:'He is supplying my seed and multiplying it, so I always have enough to sow forward.'},
+  // POWER
+  {c:'power', ref:'Ephesians 3:20', t:'Now unto him that is able to do exceeding abundantly above all that we ask or think, according to the power that worketh in us.', k:'God is able to do more than I can ask or imagine, by His power working in me right now.'},
+  {c:'power', ref:'Acts 1:8', t:'But ye shall receive power, after that the Holy Ghost is come upon you: and ye shall be witnesses unto me both in Jerusalem, and in all Judaea, and in Samaria, and unto the uttermost part of the earth.', k:'I have received power from the Holy Ghost. I am not weak or unequipped.'},
+  {c:'power', ref:'Luke 1:37', t:'For with God nothing shall be impossible.', k:'Nothing is impossible with God, so nothing is impossible for what He has planned through me.'},
+  {c:'power', ref:'Zechariah 4:6', t:'...Not by might, nor by power, but by my spirit, saith the LORD of hosts.', k:'This is not accomplished by my strength alone, but by His Spirit.'},
+  {c:'power', ref:'Ephesians 1:19-20', t:'And what is the exceeding greatness of his power to us-ward who believe, according to the working of his mighty power, which he wrought in Christ, when he raised him from the dead.', k:'The same power that raised Christ from the dead is at work in me.'},
+  {c:'power', ref:'Romans 1:16', t:'For I am not ashamed of the gospel of Christ: for it is the power of God unto salvation to every one that believeth.', k:'I am not ashamed of the gospel. It is the power of God for salvation, and I carry it.'},
+  {c:'power', ref:'1 Corinthians 6:14', t:'And God hath both raised up the Lord, and will also raise up us by his own power.', k:'The power that raised Jesus will also raise me. I am not left in my weakness.'},
+  {c:'power', ref:'Psalm 62:11', t:'God hath spoken once; twice have I heard this; that power belongeth unto God.', k:'Power belongs to God, and I draw on His power, not my own.'},
+  {c:'power', ref:'Micah 3:8', t:'But truly I am full of power by the spirit of the LORD, and of judgment, and of might...', k:'I am full of power by His Spirit, not by my own might.'},
+  {c:'power', ref:'2 Corinthians 4:7', t:'But we have this treasure in earthen vessels, that the excellency of the power may be of God, and not of us.', k:'The power at work in me is His, not mine — the glory belongs to Him.'},
+  {c:'power', ref:'Colossians 1:11', t:'Strengthened with all might, according to his glorious power, unto all patience and longsuffering with joyfulness.', k:'I am strengthened with His power for patience and endurance, not just for a quick fix.'},
+
+  // FREEDOM FROM ADDICTION
+  {c:'freedom', ref:'John 8:36', t:'If the Son therefore shall make you free, ye shall be free indeed.', k:'I am free — not almost free, not partly free, but free indeed, because the Son has set me free.'},
+  {c:'freedom', ref:'John 8:31-32', t:'Then said Jesus to those Jews which believed on him, If ye continue in my word, then are ye my disciples indeed; And ye shall know the truth, and the truth shall make you free.', k:'I hold onto His word, and His truth is setting me free, one day at a time.'},
+  {c:'freedom', ref:'Romans 6:6', t:'Knowing this, that our old man is crucified with him, that the body of sin might be destroyed, that henceforth we should not serve sin.', k:'My old way of living was crucified with Him. I am not a slave to what used to control me.'},
+  {c:'freedom', ref:'Romans 6:14', t:'For sin shall not have dominion over you: for ye are not under the law, but under grace.', k:'Whatever has had power over me does not get the final word — I am under grace, not under its dominion.'},
+  {c:'freedom', ref:'Romans 6:18', t:'Being then made free from sin, ye became the servants of righteousness.', k:'I have been set free from what enslaved me, and I now belong to righteousness instead.'},
+  {c:'freedom', ref:'Galatians 5:1', t:'Stand fast therefore in the liberty wherewith Christ hath made us free, and be not entangled again with the yoke of bondage.', k:'I stand firm in the freedom Christ gave me. I refuse to go back under a yoke I was never meant to carry.'},
+  {c:'freedom', ref:'Colossians 1:13', t:'Who hath delivered us from the power of darkness, and hath translated us into the kingdom of his dear Son.', k:'I have been delivered out of darkness and brought into His kingdom. That is where I live now.'},
+  {c:'freedom', ref:'1 Corinthians 10:13', t:'There hath no temptation taken you but such as is common to man: but God is faithful, who will not suffer you to be tempted above that ye are able; but will with the temptation also make a way to escape, that ye may be able to bear it.', k:'No temptation is stronger than my God. Where I feel trapped, He is already making a way out.'},
+  {c:'freedom', ref:'Luke 4:18', t:'The Spirit of the Lord is upon me, because he hath anointed me to preach the gospel to the poor; he hath sent me to heal the brokenhearted, to preach deliverance to the captives, and recovering of sight to the blind, to set at liberty them that are bruised.', k:'He came to set the captives free, and that includes me. My freedom is not wishful thinking — it is His mission.'},
+  {c:'freedom', ref:'Romans 8:37', t:'Nay, in all these things we are more than conquerors through him that loved us.', k:'I am more than a conqueror over this. Whatever tries to overtake me does not get to win.'},
+  {c:'freedom', ref:'Psalm 107:14', t:'He brought them out of darkness and the shadow of death, and brake their bands in sunder.', k:'He is bringing me out of darkness, and He is breaking every chain that has held me.'},
+
+  // DELIVERANCE
+  {c:'deliverance', ref:'Psalm 34:19', t:'Many are the afflictions of the righteous: but the LORD delivereth him out of them all.', k:'My afflictions are many, but they are not final. The Lord delivers me out of every one.'},
+  {c:'deliverance', ref:'Psalm 91:3', t:'Surely he shall deliver thee from the snare of the fowler, and from the noisome pestilence.', k:'I am delivered from hidden traps and hidden dangers, because He covers me.'},
+  {c:'deliverance', ref:'Psalm 34:4', t:'I sought the LORD, and he heard me, and delivered me from all my fears.', k:'I sought Him, and He answered. Every fear I brought to Him, He took away.'},
+  {c:'deliverance', ref:'2 Timothy 4:18', t:'And the Lord shall deliver me from every evil work, and will preserve me unto his heavenly kingdom: to whom be glory for ever and ever. Amen.', k:'The Lord delivers me from every evil work and is keeping me for His kingdom.'},
+  {c:'deliverance', ref:'2 Corinthians 1:10', t:'Who delivered us from so great a death, and doth deliver: in whom we trust that he will yet deliver us.', k:'He has delivered me before, He is delivering me now, and I trust Him to deliver me again.'},
+  {c:'deliverance', ref:'Psalm 18:2', t:'The LORD is my rock, and my fortress, and my deliverer; my God, my strength, in whom I will trust; my buckler, and the horn of my salvation, and my high tower.', k:'The Lord is my rock and my deliverer. I run to Him, not to my own strength.'},
+  {c:'deliverance', ref:'Daniel 3:17', t:'If it be so, our God whom we serve is able to deliver us from the burning fiery furnace, and he will deliver us out of thine hand, O king.', k:'Whatever fire I am facing, my God is able to deliver me from it.'},
+  {c:'deliverance', ref:'Psalm 107:6', t:'Then they cried unto the LORD in their trouble, and he delivered them out of their distresses.', k:'I cried out in my trouble, and He delivered me out of every distress.'},
+
+  // OVERCOMING OBSTACLES
+  {c:'overcoming', ref:'Romans 8:31', t:'What shall we then say to these things? If God be for us, who can be against us?', k:'If God is for me, it doesn\'t matter how much stands against me.'},
+  {c:'overcoming', ref:'1 John 4:4', t:'Ye are of God, little children, and have overcome them: because greater is he that is in you, than he that is in the world.', k:'I have already overcome, because greater is He who is in me than anything in this world.'},
+  {c:'overcoming', ref:'Isaiah 43:2', t:'When thou passest through the waters, I will be with thee; and through the rivers, they shall not overflow thee: when thou walkest through the fire, thou shalt not be burned; neither shall the flame kindle upon thee.', k:'When I pass through water or fire, I am not overtaken — He is with me in it.'},
+  {c:'overcoming', ref:'2 Chronicles 20:15', t:'...Be not afraid nor dismayed by reason of this great multitude; for the battle is not yours, but God\'s.', k:'This battle is not mine to fight alone. It belongs to God.'},
+  {c:'overcoming', ref:'Nehemiah 4:14', t:'...Be not ye afraid of them: remember the Lord, which is great and terrible, and fight for your brethren, your sons, and your daughters, your wives, and your houses.', k:'I am not afraid of what\'s ahead. I remember who is fighting for me.'},
+  {c:'overcoming', ref:'1 Corinthians 15:57', t:'But thanks be to God, which giveth us the victory through our Lord Jesus Christ.', k:'Victory is not something I earn — it is something I\'ve already been given through Christ.'},
+  {c:'overcoming', ref:'Psalm 60:12', t:'Through God we shall do valiantly: for he it is that shall tread down our enemies.', k:'Through God I act with courage, and every obstacle in front of me gets trodden down.'},
+  {c:'overcoming', ref:'Micah 7:8', t:'Rejoice not against me, O mine enemy: when I fall, I shall arise; when I sit in darkness, the LORD shall be a light unto me.', k:'Even if I fall, I rise again. Even in darkness, He is my light.'},
+  {c:'overcoming', ref:'Romans 8:28', t:'And we know that all things work together for good to them that love God, to them who are the called according to his purpose.', k:'Whatever this obstacle is, it is being worked together for my good.'},
+
+  // TAKING OVER A LAND
+  {c:'landtaking', ref:'Joshua 1:3', t:'Every place that the sole of your foot shall tread upon, that have I given unto you, as I said unto Moses.', k:'Everywhere I set my foot in faith, God has already given it to me.'},
+  {c:'landtaking', ref:'Deuteronomy 11:24', t:'Every place whereon the soles of your feet shall tread shall be yours: from the wilderness and Lebanon, from the river, the river Euphrates, even unto the uttermost sea shall your coast be.', k:'My territory is expanding. What God promised is becoming mine to walk in.'},
+  {c:'landtaking', ref:'Joshua 1:6', t:'Be strong and of a good courage: for unto this people shalt thou divide for an inheritance the land, which I sware unto their fathers to give them.', k:'I am strong and courageous, stepping into the inheritance already promised to me.'},
+  {c:'landtaking', ref:'Numbers 13:30', t:'And Caleb stilled the people before Moses, and said, Let us go up at once, and possess it; for we are well able to overcome it.', k:'I am well able to possess what God has shown me. I will not shrink back.'},
+  {c:'landtaking', ref:'Deuteronomy 1:8', t:'Behold, I have set the land before you: go in and possess the land which the LORD sware unto your fathers, Abraham, Isaac, and Jacob, to give unto them and to their seed after them.', k:'The land is set before me. My part is simply to go in and take hold of it.'},
+  {c:'landtaking', ref:'Joshua 1:11', t:'...for within three days ye shall pass over this Jordan, to go in to possess the land, which the LORD your God giveth you to possess it.', k:'I am crossing over into what God has for me — it is close, not far off.'},
+  {c:'landtaking', ref:'Psalm 2:8', t:'Ask of me, and I shall give thee the heathen for thine inheritance, and the uttermost parts of the earth for thy possession.', k:'I ask, and He gives me my inheritance. I do not have to fight for what He freely grants.'},
+  {c:'landtaking', ref:'Deuteronomy 28:13', t:'And the LORD shall make thee the head, and not the tail; and thou shalt be above only, and thou shalt not be beneath; if that thou hearken unto the commandments of the LORD thy God...', k:'God is making me the head and not the tail — above, not beneath.'},
+  {c:'landtaking', ref:'Joshua 21:45', t:'There failed not ought of any good thing which the LORD had spoken unto the house of Israel; all came to pass.', k:'Not one good thing God has spoken over my life will fail to come to pass.'},
+];
+
+// tiny localStorage wrapper — safe no-ops if storage is unavailable (private
+// browsing, or this file being previewed inside Claude.ai). Works normally
+// once the site is actually deployed and visited in a real browser.
+function loadLocal(key, fallback){
+  try{
+    const raw = localStorage.getItem(key);
+    return raw !== null ? JSON.parse(raw) : fallback;
+  } catch { return fallback; }
+}
+function saveLocal(key, value){
+  try{ localStorage.setItem(key, JSON.stringify(value)); } catch {}
+}
+
+const saved = new Set(loadLocal('manna_saved', []));
+let currentFilter = 'all';
+let currentTestament = 'all';
+let queue = [];
+let userName = loadLocal('manna_name', '');
+let searchQuery = '';
+
+const FONT_SCALES = [0.88, 1, 1.15, 1.3];
+const FONT_LABELS = ['Small', 'Normal', 'Large', 'Extra large'];
+let fontScaleIndex = loadLocal('manna_font_scale_idx', 1);
+
+// custom export background — kept in memory only for this visit. Photos are
+// often several MB, which is too large and unreliable to store in
+// localStorage, so this intentionally resets on reload rather than risk
+// silently failing to save.
+let customBgImage = null;
+
+// voice reading — uses the browser's built-in speech synthesis, so it's free
+// and needs no network call. Only one verse can speak at a time.
+let speakingRef = null;
+
+function applyFontScale(){
+  document.documentElement.style.setProperty('--font-scale', FONT_SCALES[fontScaleIndex]);
+}
+
+function verseOfTheDay(){
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 0);
+  const dayOfYear = Math.floor((now - start) / 86400000);
+  return VERSES[dayOfYear % VERSES.length];
+}
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function passesTestament(v){
+  return currentTestament === 'all' || testamentOf(v.ref) === currentTestament;
+}
+
+function buildQueue(filter){
+  if(filter === 'today') return [verseOfTheDay()];
+  let base;
+  if(filter === 'all') base = shuffle(VERSES);
+  else if(filter === 'saved') base = VERSES.filter(v => saved.has(v.ref));
+  else base = shuffle(VERSES.filter(v => v.c === filter));
+  return base.filter(passesTestament);
+}
+
+function matchesSearch(v, q){
+  const hay = `${v.ref} ${v.t} ${catMap[v.c].label}`.toLowerCase();
+  return hay.includes(q);
+}
+
+function refreshQueue(){
+  if(searchQuery.trim()){
+    const q = searchQuery.trim().toLowerCase();
+    queue = VERSES.filter(v => matchesSearch(v, q) && passesTestament(v));
+  } else {
+    queue = buildQueue(currentFilter);
+  }
+  renderFeed();
+}
+
+function renderPills(){
+  const wrap = document.getElementById('pills');
+  const all = [{id:'all', label:'All'}, {id:'today', label:'Today'}, ...CATEGORIES, {id:'saved', label:'Saved'}];
+  wrap.innerHTML = all.map(c => `
+    <button class="pill${c.id===currentFilter?' active':''}" data-filter="${c.id}">${c.label}</button>
+  `).join('');
+  wrap.querySelectorAll('.pill').forEach(btn => {
+    btn.addEventListener('click', () => setFilter(btn.dataset.filter));
+  });
+
+  const select = document.getElementById('categorySelect');
+  if(select){
+    const groups = [
+      { label:'Browse', items:[{id:'all', label:'All verses'}, {id:'today', label:"Today's verse"}] },
+      { label:'Categories', items: CATEGORIES },
+      { label:'Yours', items:[{id:'saved', label:'Saved'}] },
+    ];
+    select.innerHTML = groups.map(g => `
+      <optgroup label="${g.label}">
+        ${g.items.map(c => `<option value="${c.id}">${c.label}</option>`).join('')}
+      </optgroup>
+    `).join('');
+    select.value = currentFilter;
+  }
+}
+
+function setFilter(filter){
+  currentFilter = filter;
+  renderPills();
+  refreshQueue();
+  document.getElementById('feed').scrollTo({top:0});
+}
+
+function confessionName(){
+  return userName ? `${userName} — ` : '';
+}
+
+function panelHTML(v){
+  const cat = catMap[v.c];
+  const first = v.t.charAt(0);
+  const rest = v.t.slice(1);
+  return `
+    <section class="panel" style="--hatch-angle:${cat.angle}deg" data-ref="${v.ref}">
+      <div class="content">
+        <div class="seal">${cat.mono}</div>
+        <span class="eyebrow">${cat.label}</span>
+        <blockquote class="verse"><span class="dropcap">${first}</span>${rest}</blockquote>
+        <cite class="ref">${v.ref}</cite>
+        <a class="chapter-link" href="${chapterUrl(v.ref)}" data-book="${parseRef(v.ref).book}" data-chapter="${parseRef(v.ref).chapter}" target="_blank" rel="noopener noreferrer">Read ${parseRef(v.ref).book} ${parseRef(v.ref).chapter} in ${bibleVersion} →</a>
+        <div class="confession">
+          <span class="confession-label">Confession</span>
+          <p class="confession-text"><span class="confession-name">${confessionName()}</span>${v.k}</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="action-btn save${saved.has(v.ref)?' saved':''}" aria-label="Save verse" data-ref="${v.ref}">${saved.has(v.ref) ? '♥' : '♡'}</button>
+        <button class="action-btn listen" aria-label="Listen to this verse" data-ref="${v.ref}">${LISTEN_ICON}</button>
+        <button class="action-btn image" aria-label="Export as image" data-ref="${v.ref}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="17" height="17"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        </button>
+        <button class="action-btn share" aria-label="Share verse" data-ref="${v.ref}">⇪</button>
+      </div>
+    </section>
+  `;
+}
+
+function emptyHTML(){
+  return `
+    <section class="panel" style="--hatch-angle:40deg">
+      <div class="empty">
+        <h2>Nothing saved yet</h2>
+        <p>Tap the ♡ on any verse to keep it here. Saved verses stay for this visit.</p>
+      </div>
+    </section>
+  `;
+}
+
+function renderFeed(){
+  if('speechSynthesis' in window) window.speechSynthesis.cancel();
+  speakingRef = null;
+  const feed = document.getElementById('feed');
+  feed.innerHTML = queue.length ? queue.map(panelHTML).join('') : emptyHTML();
+  feed.querySelectorAll('.action-btn.save').forEach(btn => {
+    btn.addEventListener('click', () => toggleSave(btn));
+  });
+  feed.querySelectorAll('.action-btn.share').forEach(btn => {
+    btn.addEventListener('click', () => shareVerse(btn.dataset.ref));
+  });
+  feed.querySelectorAll('.action-btn.image').forEach(btn => {
+    btn.addEventListener('click', () => exportImage(btn.dataset.ref, btn));
+  });
+  feed.querySelectorAll('.action-btn.listen').forEach(btn => {
+    btn.addEventListener('click', () => speakVerse(btn.dataset.ref));
+  });
+}
+
+function toggleSave(btn){
+  const ref = btn.dataset.ref;
+  if(saved.has(ref)){
+    saved.delete(ref);
+    btn.classList.remove('saved');
+    btn.textContent = '♡';
+    showToast('Removed from saved');
+  } else {
+    saved.add(ref);
+    btn.classList.add('saved');
+    btn.textContent = '♥';
+    showToast('Saved');
+  }
+  saveLocal('manna_saved', Array.from(saved));
+  if(currentFilter === 'saved') refreshQueue();
+}
+
+function shareVerse(ref){
+  const v = VERSES.find(x => x.ref === ref);
+  const text = `"${v.t}" — ${v.ref}`;
+  if(navigator.share){
+    navigator.share({ text }).catch(() => {});
+  } else if(navigator.clipboard){
+    navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard'));
+  } else {
+    showToast(text);
+  }
+}
+
+function updateListenButtons(){
+  document.querySelectorAll('.action-btn.listen').forEach(btn => {
+    const active = btn.dataset.ref === speakingRef;
+    btn.classList.toggle('speaking', active);
+    btn.innerHTML = active ? STOP_ICON : LISTEN_ICON;
+    btn.setAttribute('aria-label', active ? 'Stop reading' : 'Listen to this verse');
+  });
+}
+
+function speakVerse(ref){
+  if(!('speechSynthesis' in window)){
+    showToast('Voice reading isn\u2019t supported in this browser');
+    return;
+  }
+  const v = VERSES.find(x => x.ref === ref);
+  if(!v) return;
+
+  // tapping the verse that's currently speaking stops it
+  if(speakingRef === ref){
+    window.speechSynthesis.cancel();
+    speakingRef = null;
+    updateListenButtons();
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const utter = new SpeechSynthesisUtterance(`${v.t} ${v.ref}. ${confessionName()}${v.k}`);
+  utter.rate = 0.95;
+  utter.lang = 'en-US';
+  utter.onstart = () => { speakingRef = ref; updateListenButtons(); };
+  utter.onend = () => { speakingRef = null; updateListenButtons(); };
+  utter.onerror = () => { speakingRef = null; updateListenButtons(); };
+  window.speechSynthesis.speak(utter);
+}
+
+// export a verse as a downloadable PNG — pure canvas drawing, no server, no cost
+function wrapCanvasText(ctx, text, maxWidth){
+  const words = text.split(' ');
+  const lines = [];
+  let line = '';
+  for(const word of words){
+    const test = line ? line + ' ' + word : word;
+    if(ctx.measureText(test).width > maxWidth && line){
+      lines.push(line);
+      line = word;
+    } else {
+      line = test;
+    }
+  }
+  if(line) lines.push(line);
+  return lines;
+}
+
+function spacedCaps(str){
+  return str.toUpperCase().split('').join(' ');
+}
+
+// draws an image to cover a box, like CSS object-fit: cover
+function drawImageCover(ctx, img, x, y, w, h){
+  const imgRatio = img.width / img.height;
+  const boxRatio = w / h;
+  let sx, sy, sw, sh;
+  if(imgRatio > boxRatio){
+    sh = img.height; sw = sh * boxRatio; sx = (img.width - sw) / 2; sy = 0;
+  } else {
+    sw = img.width; sh = sw / boxRatio; sx = 0; sy = (img.height - sh) / 2;
+  }
+  ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+}
+
+async function exportImage(ref, btn){
+  const v = VERSES.find(x => x.ref === ref);
+  if(!v) return;
+  const cat = catMap[v.c];
+
+  if(document.fonts && document.fonts.ready){
+    try{
+      await Promise.all([
+        document.fonts.load('italic 500 60px Fraunces'),
+        document.fonts.load('600 30px Fraunces'),
+        document.fonts.load('600 26px Inter'),
+        document.fonts.load('500 26px Inter'),
+      ]);
+      await document.fonts.ready;
+    } catch{}
+  }
+
+  const styles = getComputedStyle(document.documentElement);
+  const inkColor = styles.getPropertyValue('--ink').trim() || '#0a0a0a';
+  const paperColor = styles.getPropertyValue('--paper').trim() || '#f4f2ec';
+
+  // when a custom photo background is set, always use light text over a dark
+  // scrim so it stays legible regardless of what's in the photo or which
+  // theme (light/dark) the site is currently in
+  const usingPhoto = !!customBgImage;
+  const textColor = usingPhoto ? '#f4f2ec' : paperColor;
+
+  const W = 1080, H = 1350;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // background
+  if(usingPhoto){
+    drawImageCover(ctx, customBgImage, 0, 0, W, H);
+    ctx.fillStyle = 'rgba(10,10,10,0.55)';
+    ctx.fillRect(0, 0, W, H);
+  } else {
+    ctx.fillStyle = inkColor;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // hairline border
+  ctx.strokeStyle = textColor;
+  ctx.globalAlpha = 0.16;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(40, 40, W - 80, H - 80);
+  ctx.globalAlpha = 1;
+
+  const cx = W / 2;
+
+  // seal
+  const sealY = 150;
+  ctx.strokeStyle = textColor;
+  ctx.globalAlpha = 0.3;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(cx, sealY, 52, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, sealY, 44, 0, Math.PI * 2); ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = textColor;
+  ctx.font = "italic 500 34px Fraunces, serif";
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(cat.mono, cx, sealY + 2);
+
+  // category eyebrow
+  ctx.font = "600 22px Inter, sans-serif";
+  ctx.fillStyle = textColor;
+  ctx.globalAlpha = 0.75;
+  ctx.fillText(spacedCaps(cat.label), cx, sealY + 90);
+  ctx.globalAlpha = 1;
+
+  // verse text — shrink to fit
+  const maxTextWidth = W - 200;
+  let fontSize = 54;
+  let lines = [];
+  while(fontSize > 30){
+    ctx.font = `italic 400 ${fontSize}px Fraunces, serif`;
+    lines = wrapCanvasText(ctx, v.t, maxTextWidth);
+    if(lines.length * (fontSize * 1.42) < 560) break;
+    fontSize -= 2;
+  }
+  ctx.font = `italic 400 ${fontSize}px Fraunces, serif`;
+  ctx.fillStyle = textColor;
+  const lineHeight = fontSize * 1.42;
+  let ty = sealY + 175;
+  for(const line of lines){
+    ctx.fillText(line, cx, ty);
+    ty += lineHeight;
+  }
+
+  // reference
+  ty += 20;
+  ctx.font = "500 26px Inter, sans-serif";
+  ctx.globalAlpha = 0.8;
+  ctx.fillText(v.ref, cx, ty);
+  ctx.globalAlpha = 1;
+
+  // hairline divider
+  ty += 46;
+  ctx.strokeStyle = textColor;
+  ctx.globalAlpha = 0.16;
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(cx - 120, ty); ctx.lineTo(cx + 120, ty); ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  // confession
+  ty += 50;
+  ctx.font = "600 18px Inter, sans-serif";
+  ctx.globalAlpha = 0.45;
+  ctx.fillText(spacedCaps('Confession'), cx, ty);
+  ctx.globalAlpha = 1;
+
+  ty += 42;
+  ctx.font = "italic 400 27px Fraunces, serif";
+  ctx.globalAlpha = 0.78;
+  const confessionLines = wrapCanvasText(ctx, confessionName() + v.k, maxTextWidth - 60);
+  for(const line of confessionLines.slice(0, 4)){
+    ctx.fillText(line, cx, ty);
+    ty += 36;
+  }
+  ctx.globalAlpha = 1;
+
+  // footer wordmark
+  ctx.fillStyle = textColor;
+  ctx.font = "600 20px Fraunces, serif";
+  ctx.globalAlpha = 0.55;
+  ctx.fillText('Manna', cx, H - 88);
+  ctx.font = "500 15px Inter, sans-serif";
+  ctx.globalAlpha = 0.35;
+  ctx.fillText('daily bread for the scroll', cx, H - 62);
+  ctx.globalAlpha = 1;
+
+  canvas.toBlob((blob) => {
+    if(!blob){ showToast('Could not generate image'); return; }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `manna-${v.ref.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.png`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Image downloaded');
+  }, 'image/png');
+}
+
+let toastTimer;
+function showToast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1600);
+}
+
+// name personalization — updates in place, no re-render, so scroll position holds
+const nameToggle = document.getElementById('nameToggle');
+const nameForm = document.getElementById('nameForm');
+const nameInput = document.getElementById('nameInput');
+const nameDone = document.getElementById('nameDone');
+
+if(userName){
+  nameToggle.textContent = `✎ ${userName}`;
+  nameInput.value = userName;
+}
+
+nameToggle.addEventListener('click', () => {
+  nameForm.classList.add('open');
+  nameToggle.style.display = 'none';
+  nameInput.focus();
+});
+function closeNameForm(){
+  nameForm.classList.remove('open');
+  nameToggle.style.display = '';
+  nameToggle.textContent = userName ? `✎ ${userName}` : '✎ Your name';
+}
+nameDone.addEventListener('click', closeNameForm);
+nameInput.addEventListener('keydown', e => { if(e.key === 'Enter') closeNameForm(); });
+nameInput.addEventListener('input', () => {
+  userName = nameInput.value.trim();
+  saveLocal('manna_name', userName);
+  document.querySelectorAll('.confession-name').forEach(el => el.textContent = confessionName());
+});
+
+// font size — cycles Small / Normal / Large / Extra large, remembered across visits
+applyFontScale();
+const fontToggle = document.getElementById('fontToggle');
+fontToggle.addEventListener('click', () => {
+  fontScaleIndex = (fontScaleIndex + 1) % FONT_SCALES.length;
+  applyFontScale();
+  saveLocal('manna_font_scale_idx', fontScaleIndex);
+  showToast(`Text size: ${FONT_LABELS[fontScaleIndex]}`);
+});
+
+// translation for "Read full chapter" links only — verse cards themselves
+// stay KJV (public domain); other translations are copyrighted, so we can
+// only point to them on Bible Gateway, not reproduce their text here.
+const versionToggle = document.getElementById('versionToggle');
+versionToggle.textContent = bibleVersion;
+function updateChapterLinks(){
+  document.querySelectorAll('.chapter-link').forEach(a => {
+    const book = a.dataset.book, chapter = a.dataset.chapter;
+    a.href = `https://www.biblegateway.com/passage/?search=${encodeURIComponent(book + ' ' + chapter)}&version=${bibleVersion}`;
+    a.textContent = `Read ${book} ${chapter} in ${bibleVersion} →`;
+  });
+}
+versionToggle.addEventListener('click', () => {
+  const idx = (BIBLE_VERSIONS.indexOf(bibleVersion) + 1) % BIBLE_VERSIONS.length;
+  bibleVersion = BIBLE_VERSIONS[idx];
+  versionToggle.textContent = bibleVersion;
+  saveLocal('manna_version', bibleVersion);
+  updateChapterLinks();
+  showToast(`Chapter links now open in ${bibleVersion}`);
+});
+
+// dark / light mode — defaults to dark (the app's signature look), remembered across visits
+const savedTheme = loadLocal('manna_theme', null);
+if(savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
+const themeToggle = document.getElementById('themeToggle');
+themeToggle.addEventListener('click', () => {
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  const next = isLight ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', next);
+  saveLocal('manna_theme', next);
+});
+
+// custom background photo for exported images — stays entirely on-device,
+// nothing is uploaded anywhere. Not persisted between visits (see note above).
+const bgToggle = document.getElementById('bgToggle');
+const bgClear = document.getElementById('bgClear');
+const bgFileInput = document.getElementById('bgFileInput');
+
+bgToggle.addEventListener('click', () => bgFileInput.click());
+bgFileInput.addEventListener('change', () => {
+  const file = bgFileInput.files[0];
+  if(!file) return;
+  if(!file.type.startsWith('image/')){
+    showToast('Please choose an image file');
+    return;
+  }
+  const img = new Image();
+  img.onload = () => {
+    customBgImage = img;
+    bgClear.style.display = 'flex';
+    showToast('Background set — try exporting a verse as an image');
+  };
+  img.onerror = () => showToast('Could not load that image');
+  img.src = URL.createObjectURL(file);
+});
+bgClear.addEventListener('click', () => {
+  customBgImage = null;
+  bgClear.style.display = 'none';
+  bgFileInput.value = '';
+  showToast('Custom background removed');
+});
+
+
+// testament filter — combines with category filter and search
+document.querySelectorAll('#testamentRow .pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    currentTestament = btn.dataset.testament;
+    document.querySelectorAll('#testamentRow .pill').forEach(b => b.classList.toggle('active', b === btn));
+    refreshQueue();
+    document.getElementById('feed').scrollTo({top:0});
+  });
+});
+
+document.getElementById('categorySelect').addEventListener('change', (e) => {
+  setFilter(e.target.value);
+});
+
+// meditate page — a standalone article, not part of the verse feed
+const meditateOverlay = document.getElementById('meditateOverlay');
+document.getElementById('meditateClose').addEventListener('click', () => {
+  meditateOverlay.classList.remove('open');
+});
+
+// occasions page — separate data set, separate page, own tab navigation
+let currentOccasion = OCCASIONS[0].id;
+
+function occasionCard(v){
+  return `
+    <div class="occasion-card">
+      <span class="vref">${v.ref}</span>
+      <p class="vtxt">${v.t}</p>
+      <div class="confession">
+        <span class="confession-label">Confession</span>
+        <p class="confession-text"><span class="confession-name">${confessionName()}</span>${v.k}</p>
+      </div>
+    </div>
+  `;
+}
+
+function renderOccasionTabs(){
+  const wrap = document.getElementById('occasionTabs');
+  wrap.innerHTML = OCCASIONS.map(o => `
+    <button class="pill${o.id===currentOccasion?' active':''}" data-occasion="${o.id}">${o.label}</button>
+  `).join('');
+  wrap.querySelectorAll('.pill').forEach(btn => {
+    btn.addEventListener('click', () => setOccasion(btn.dataset.occasion));
+  });
+
+  const select = document.getElementById('occasionSelect');
+  if(select){
+    select.innerHTML = OCCASIONS.map(o => `<option value="${o.id}">${o.label}</option>`).join('');
+    select.value = currentOccasion;
+  }
+}
+
+function renderOccasionBody(){
+  const o = occasionMap[currentOccasion];
+  const body = document.getElementById('occasionBody');
+  if(!o){ body.innerHTML = ''; return; }
+  let html = `<p class="occasion-intro">${o.intro}</p>`;
+  if(o.sub){
+    html += o.sub.map(s => `
+      <h3 class="occasion-subhead">${s.label}</h3>
+      <div class="occasion-cards">${s.verses.map(occasionCard).join('')}</div>
+    `).join('');
+  } else {
+    html += `<div class="occasion-cards">${o.verses.map(occasionCard).join('')}</div>`;
+  }
+  body.innerHTML = html;
+}
+
+function setOccasion(id){
+  currentOccasion = id;
+  renderOccasionTabs();
+  renderOccasionBody();
+  document.getElementById('occasionsOverlay').scrollTop = 0;
+}
+
+renderOccasionTabs();
+renderOccasionBody();
+document.getElementById('occasionSelect').addEventListener('change', (e) => {
+  setOccasion(e.target.value);
+});
+
+const occasionsOverlay = document.getElementById('occasionsOverlay');
+document.getElementById('occasionsClose').addEventListener('click', () => {
+  occasionsOverlay.classList.remove('open');
+});
+
+// single "More" dropdown opens either standalone page, then resets itself
+document.getElementById('pagesSelect').addEventListener('change', (e) => {
+  const val = e.target.value;
+  if('speechSynthesis' in window) window.speechSynthesis.cancel();
+  if(val === 'meditate'){
+    meditateOverlay.classList.add('open');
+    meditateOverlay.scrollTop = 0;
+  } else if(val === 'occasions'){
+    occasionsOverlay.classList.add('open');
+    occasionsOverlay.scrollTop = 0;
+  }
+  e.target.value = '';
+});
+
+// search — filters across reference, verse text, and category name
+const searchToggle = document.getElementById('searchToggle');
+const searchForm = document.getElementById('searchForm');
+const searchInput = document.getElementById('searchInput');
+const searchDone = document.getElementById('searchDone');
+
+function openSearchForm(){
+  searchForm.classList.add('open');
+  searchToggle.style.display = 'none';
+  searchInput.focus();
+}
+function closeSearchForm(){
+  searchForm.classList.remove('open');
+  searchToggle.style.display = '';
+  searchQuery = '';
+  searchInput.value = '';
+  refreshQueue();
+}
+searchToggle.addEventListener('click', openSearchForm);
+searchDone.addEventListener('click', closeSearchForm);
+searchInput.addEventListener('input', () => {
+  searchQuery = searchInput.value;
+  refreshQueue();
+  document.getElementById('feed').scrollTo({top:0});
+});
+
+// hide scroll hint after first scroll
+const hint = document.getElementById('hint');
+document.getElementById('feed').addEventListener('scroll', () => {
+  hint.classList.add('hidden');
+}, { once:true, passive:true });
+
+renderPills();
+refreshQueue();
+
+// measure the real header height rather than guessing a fixed pixel value —
+// this way panel content always clears the header, even as controls get
+// added, removed, or wrap differently at different screen sizes
+function updateHeaderClearance(){
+  const header = document.querySelector('header.topbar');
+  if(!header) return;
+  document.documentElement.style.setProperty('--header-clearance', (header.offsetHeight + 24) + 'px');
+}
+updateHeaderClearance();
+window.addEventListener('resize', updateHeaderClearance);
+window.addEventListener('orientationchange', updateHeaderClearance);
+if(document.fonts && document.fonts.ready){
+  document.fonts.ready.then(updateHeaderClearance).catch(() => {});
+}
+</script>
+</body>
+</html>
